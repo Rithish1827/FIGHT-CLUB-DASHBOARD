@@ -445,6 +445,14 @@ a:hover {
   .mobile-close-btn {
     display: flex !important;
   }
+  html, body {
+    overflow-x: hidden;
+  }
+  .app-layout {
+    overflow-x: hidden;
+    width: 100vw;
+  }
+
   .sidebar-overlay {
     position: fixed;
     top: 0;
@@ -457,7 +465,8 @@ a:hover {
   }
   .app-main {
     margin-left: 0;
-    padding-top: 4rem; /* For the mobile topbar */
+    padding-top: calc(env(safe-area-inset-top, 0px) + 4rem); /* For the mobile topbar */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .mobile-topbar {
     display: flex !important;
@@ -465,7 +474,8 @@ a:hover {
     top: 0;
     left: 0;
     right: 0;
-    height: 4rem;
+    height: calc(env(safe-area-inset-top, 0px) + 4rem);
+    padding-top: env(safe-area-inset-top, 0px);
     background-color: rgba(255, 245, 245, 0.95);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
@@ -497,6 +507,8 @@ a:hover {
   /* Handle absolute/relative positioning within columns */
   .sh-card {
     margin-bottom: 1rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }
 

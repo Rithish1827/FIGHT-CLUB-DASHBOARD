@@ -1,0 +1,16 @@
+{
+  "short_name": "Fight Club",
+  "name": "Fight Club Dashboard",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192 256x256 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#fff0f0",
+  "background_color": "#ffffff"
+}

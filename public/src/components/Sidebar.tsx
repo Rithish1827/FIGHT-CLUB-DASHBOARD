@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { Home, LogOut, CheckSquare, Users, MessageSquare } from 'lucide-react';
-import { logout, subscribeToChat, type ChatMessage } from '../lib/store';
+import { logout, subscribeToChat } from '../lib/store';
 import { cn } from '../lib/utils';
 import { useAuth } from './AuthProvider';
 

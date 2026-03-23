@@ -264,7 +264,7 @@ export const MemberDashboard: React.FC = () => {
                       }}
                     >
                       <div className="sh-flex sh-items-center sh-gap-3" style={{ flex: 1, minWidth: 0, marginRight: '1rem' }}>
-                        <div style={{ fontWeight: 800, fontSize: index === 0 ? '1.5rem' : '1.25rem', color: iconColor, width: '30px', textAlign: 'center', flexShrink: 0 }}>
+                        <div style={{ fontWeight: 800, fontSize: index === 0 ? '1.5rem' : '1.25rem', color: iconColor, minWidth: '40px', textAlign: 'center', flexShrink: 0 }}>
                           #{index + 1}
                         </div>
                         <div style={{ fontWeight: m.id === currentUser.id ? 700 : 600, fontSize: index === 0 ? '1.125rem' : '1rem', color: m.id === currentUser.id ? 'var(--foreground)' : '', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>

@@ -112,7 +112,7 @@ export const CaptainTeam: React.FC = () => {
                     onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index === 0 ? 'rgba(37, 99, 235, 0.05)' : 'var(--background)'}
                   >
                     <div className="sh-flex sh-items-center sh-gap-3" style={{ flex: 1, minWidth: 0, marginRight: '1rem' }}>
-                      <div style={{ fontWeight: 600, color: index === 0 ? 'var(--primary)' : 'var(--muted-foreground)', width: '20px', flexShrink: 0 }}>#{index + 1}</div>
+                      <div style={{ fontWeight: 600, color: index === 0 ? 'var(--primary)' : 'var(--muted-foreground)', minWidth: '32px', flexShrink: 0 }}>#{index + 1}</div>
                       <div style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</div>
                     </div>
                     <div className="sh-badge sh-badge-secondary" style={{ backgroundColor: index === 0 ? 'var(--primary)' : '', color: index === 0 ? 'white' : '', flexShrink: 0 }}>

@@ -215,6 +215,17 @@ export const getTasksForUser = async (userId: string): Promise<AppTask[]> => {
   return snap.docs.map((d) => d.data() as AppTask);
 };
 
+export const subscribeToMyTasks = (userId: string, callback: (tasks: AppTask[]) => void) => {
+  const q = query(collection(db, 'tasks'), where('assignedTo', '==', userId));
+  return onSnapshot(q, (snapshot) => {
+    const tasks = snapshot.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    })) as AppTask[];
+    callback(tasks);
+  });
+};
+
 export const uploadProofImage = async (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

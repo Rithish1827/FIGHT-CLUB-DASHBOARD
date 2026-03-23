@@ -54,7 +54,7 @@ export const CaptainTeam: React.FC = () => {
         <p className="sh-card-description" style={{ fontSize: '1rem' }}>Manage your team and view their performance.</p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) minmax(400px, 2fr)', gap: '2rem', alignItems: 'start' }}>
+      <div className="sh-grid-1-2">
         
         {/* Left Column - Approvals & Leaderboard */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>

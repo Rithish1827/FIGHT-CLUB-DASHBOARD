@@ -307,6 +307,19 @@ a:hover {
 .sh-mt-4 { margin-top: 1rem; }
 .sh-w-full { width: 100%; }
 
+.sh-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.sh-grid-1-2 {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 2rem;
+  align-items: start;
+}
+
 /* Layout - App Shell */
 .app-layout {
   display: flex;
@@ -488,6 +501,11 @@ a:hover {
     padding: 1rem;
   }
   
+  .sh-grid-3, .sh-grid-1-2 {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+
   /* Automatically fix grids for mobile */
   div[style*="grid-template-columns"], 
   div[style*="gridTemplateColumns"] {

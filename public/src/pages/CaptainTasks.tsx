@@ -88,7 +88,7 @@ export const CaptainTasks: React.FC = () => {
         <p className="sh-card-description" style={{ fontSize: '1rem' }}>Create assignments and review submitted proofs.</p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '2rem', alignItems: 'start' }}>
+      <div className="sh-grid-1-2">
         
         {/* Left Column - Create Task */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>

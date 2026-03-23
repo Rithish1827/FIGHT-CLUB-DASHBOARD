@@ -86,7 +86,7 @@ export const MemberDashboard: React.FC = () => {
         <p className="sh-card-description" style={{ fontSize: '1rem' }}>Here is your performance overview.</p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
+      <div className="sh-grid-3" style={{ marginBottom: '2rem' }}>
         <div className="sh-card sh-flex sh-items-center sh-gap-4">
           <div style={{ padding: '1rem', backgroundColor: 'rgba(139, 92, 246, 0.1)', borderRadius: '1rem', color: '#8b5cf6' }}>
             <Trophy size={28} />
@@ -166,7 +166,7 @@ export const MemberDashboard: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem' }}>
+      <div className="sh-grid-3">
         
         {/* Active Tasks Column */}
         <div>

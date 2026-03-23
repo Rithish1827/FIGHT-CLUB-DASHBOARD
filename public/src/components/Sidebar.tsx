@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { Home, LogOut, CheckSquare, Users, MessageSquare } from 'lucide-react';
-import { logout, subscribeToChat } from '../lib/store';
+import { logout, subscribeToChat, subscribeToMyTasks } from '../lib/store';
 import { cn } from '../lib/utils';
 import { useAuth } from './AuthProvider';
 
@@ -11,8 +11,11 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
   const { user } = useAuth();
   
   const [unreadCount, setUnreadCount] = useState(0);
+  const [unreadTasksCount, setUnreadTasksCount] = useState(0);
   const lastMessageTimeRef = useRef<number>(Date.now());
   const initialLoadRef = useRef(true);
+  const knownTaskIdsRef = useRef<Set<string>>(new Set());
+  const initialTaskLoadRef = useRef(true);
 
   useEffect(() => {
     if (!user) return;
@@ -55,6 +58,47 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
   useEffect(() => {
     if (location.pathname === '/chat') {
       setUnreadCount(0);
+    }
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!user || user.role !== 'MEMBER') return;
+
+    const unsubscribe = subscribeToMyTasks(user.id, (tasks) => {
+      const pendingTasks = tasks.filter(t => t.status === 'PENDING');
+      
+      if (initialTaskLoadRef.current) {
+        pendingTasks.forEach(t => knownTaskIdsRef.current.add(t.id));
+        initialTaskLoadRef.current = false;
+        return;
+      }
+
+      let newTasksCount = 0;
+      pendingTasks.forEach(t => {
+        if (!knownTaskIdsRef.current.has(t.id)) {
+          knownTaskIdsRef.current.add(t.id);
+          newTasksCount++;
+          
+          if ('Notification' in window && window.Notification.permission === 'granted') {
+            new window.Notification(`New Task Assigned!`, {
+              body: `You have been assigned: ${t.title}`,
+              icon: '/logo.png'
+            });
+          }
+        }
+      });
+      
+      if (window.location.pathname !== '/member/active' && newTasksCount > 0) {
+        setUnreadTasksCount(prev => prev + newTasksCount);
+      }
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
+  useEffect(() => {
+    if (location.pathname === '/member/active') {
+      setUnreadTasksCount(0);
     }
   }, [location.pathname]);
   
@@ -120,11 +164,25 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
           className={({ isActive }) => cn(
             "sh-flex sh-items-center sh-gap-2 sh-button sh-button-ghost",
             isActive ? "sh-button-secondary font-medium" : "text-muted-foreground",
-            "justify-start w-full"
+            "justify-start w-full relative"
           )}
           style={{ justifyContent: 'flex-start', color: 'var(--foreground)' }}
         >
-          <CheckSquare size={18} style={{ color: 'var(--muted-foreground)' }} /> {user.role === 'CAPTAIN' ? 'Manage Tasks' : 'Active Tasks'}
+          <CheckSquare size={18} style={{ color: 'var(--muted-foreground)' }} /> 
+          <span style={{ flex: 1, textAlign: 'left' }}>{user.role === 'CAPTAIN' ? 'Manage Tasks' : 'Active Tasks'}</span>
+          {user.role === 'MEMBER' && unreadTasksCount > 0 && (
+            <span style={{ 
+              backgroundColor: 'var(--primary)', 
+              color: 'white', 
+              fontSize: '0.7rem', 
+              fontWeight: 'bold', 
+              padding: '2px 6px', 
+              borderRadius: '999px',
+              marginLeft: 'auto'
+            }}>
+              {unreadTasksCount}
+            </span>
+          )}
         </NavLink>
 
         <div style={{ margin: '1rem 0 0.5rem', borderTop: '1px solid var(--border)' }} />

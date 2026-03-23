@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../components/AuthProvider';
-import { subscribeToChat, sendChatMessage, editChatMessage, deleteChatMessage } from '../lib/store';
+import { subscribeToChat, sendChatMessage, editChatMessage, deleteChatMessage, uploadProofImage } from '../lib/store';
 import type { ChatMessage } from '../lib/store';
-import { Send, MessageSquare, Edit2, Reply, X, Trash2 } from 'lucide-react';
+import { Send, MessageSquare, Edit2, Reply, X, Trash2, Image as ImageIcon } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: string }> = ({ 
@@ -16,6 +16,8 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
   const [hoveredMsgId, setHoveredMsgId] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,9 +33,16 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputText.trim() || !currentUser) return;
-
+    if ((!inputText.trim() && !imageFile) || !currentUser) return;
+    
+    setIsUploading(true);
+    let encodedImage: string | undefined = undefined;
+    
     try {
+      if (imageFile) {
+        encodedImage = await uploadProofImage(imageFile);
+      }
+
       if (editingMessageId) {
         await editChatMessage(editingMessageId, inputText.trim());
         setEditingMessageId(null);
@@ -44,13 +53,20 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
           currentUser.name, 
           currentUser.role,
           roomId,
-          replyingTo ? { id: replyingTo.id!, userName: replyingTo.userName, text: replyingTo.text } : undefined
+          replyingTo ? { id: replyingTo.id!, userName: replyingTo.userName, text: replyingTo.text } : undefined,
+          encodedImage
         );
         setReplyingTo(null);
+        setImageFile(null);
       }
       setInputText('');
     } catch (err) {
       console.error('Failed to send message:', err);
+    } finally {
+      setIsUploading(false);
+      // Reset file input value manually to allow selecting the same file again if desired
+      const fileInput = document.getElementById('chat-image-upload') as HTMLInputElement;
+      if (fileInput) fileInput.value = '';
     }
   };
 
@@ -167,7 +183,23 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
                           boxShadow: isCaptain && !isMe ? '0 0 10px rgba(37,99,235,0.1)' : 'none'
                         }}
                       >
-                        <p style={{ margin: 0, wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}>{msg.text}</p>
+                        {msg.image && (
+                          <img 
+                            src={msg.image} 
+                            alt="attachment" 
+                            style={{ 
+                              maxWidth: '100%', 
+                              borderRadius: '0.5rem', 
+                              marginBottom: msg.text ? '0.5rem' : 0,
+                              maxHeight: '300px',
+                              objectFit: 'contain',
+                              backgroundColor: 'rgba(0,0,0,0.05)'
+                            }} 
+                          />
+                        )}
+                        {msg.text && (
+                          <p style={{ margin: 0, wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}>{msg.text}</p>
+                        )}
                       </div>
                     </div>
                     
@@ -229,25 +261,76 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
                </button>
              </div>
           )}
-          <form onSubmit={handleSendMessage} style={{ display: 'flex', gap: '1rem' }}>
-            <input 
-              type="text" 
-              className="sh-input" 
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              placeholder="Send a message to the team..."
-              style={{ flex: 1, backgroundColor: 'var(--background)' }}
-            />
-            <button 
-              type="submit" 
-              className="sh-button sh-button-primary"
-              disabled={!inputText.trim()}
-              style={{ padding: '0 1.5rem' }}
-            >
-              <Send size={18} style={{ marginRight: '0.5rem' }} />
-              {editingMessageId ? 'Save' : 'Send'}
-            </button>
-          </form>
+           {imageFile && (
+             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.5rem 1rem', backgroundColor: 'var(--background)', borderRadius: '0.5rem', marginBottom: '0.5rem', fontSize: '0.875rem' }}>
+               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--foreground)' }}>
+                 <ImageIcon size={14}/>
+                 <span style={{ fontWeight: 600 }}>Attached Image: {imageFile.name}</span>
+               </div>
+               <button 
+                 type="button" 
+                 onClick={() => setImageFile(null)} 
+                 style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--destructive)' }}
+                 disabled={isUploading}
+               >
+                 <X size={16} />
+               </button>
+             </div>
+           )}
+           <form onSubmit={handleSendMessage} style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+             
+             <div style={{ position: 'relative' }}>
+               <input
+                 id="chat-image-upload"
+                 type="file"
+                 accept="image/*"
+                 onChange={(e) => {
+                   if (e.target.files && e.target.files[0]) {
+                     setImageFile(e.target.files[0]);
+                   }
+                 }}
+                 disabled={isUploading || !!editingMessageId}
+                 style={{
+                   position: 'absolute',
+                   opacity: 0,
+                   width: '100%',
+                   height: '100%',
+                   cursor: (isUploading || !!editingMessageId) ? 'not-allowed' : 'pointer',
+                   top: 0,
+                   left: 0,
+                   zIndex: 10
+                 }}
+                 title="Attach Image"
+               />
+               <button 
+                 type="button" 
+                 className="sh-button sh-button-ghost" 
+                 style={{ padding: '0.5rem', height: 'auto', opacity: (isUploading || !!editingMessageId) ? 0.5 : 1 }}
+                 disabled={isUploading || !!editingMessageId}
+               >
+                 <ImageIcon size={20} />
+               </button>
+             </div>
+
+             <input 
+               type="text" 
+               className="sh-input" 
+               value={inputText}
+               onChange={(e) => setInputText(e.target.value)}
+               placeholder={imageFile ? "Add a message (optional)..." : "Send a message to the team..."}
+               style={{ flex: 1, backgroundColor: 'var(--background)' }}
+               disabled={isUploading}
+             />
+             <button 
+               type="submit" 
+               className="sh-button sh-button-primary"
+               disabled={(!inputText.trim() && !imageFile) || isUploading}
+               style={{ padding: '0 1.5rem' }}
+             >
+               <Send size={18} style={{ marginRight: '0.5rem' }} />
+               {isUploading ? 'Sending...' : (editingMessageId ? 'Save' : 'Send')}
+             </button>
+           </form>
         </div>
       </div>
     </div>

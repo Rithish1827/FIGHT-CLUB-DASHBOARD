@@ -75,24 +75,24 @@ export const Projects: React.FC = () => {
     const myTeamMembers = members.filter(m => m.teamId === myTeam.id);
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', padding: '1.5rem', maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
-         <div className="sh-card sh-mb-6">
-           <h1 style={{ fontSize: '1.875rem', display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
-             <Users style={{ color: 'var(--primary)' }} />
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', padding: '1rem', maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
+         <div className="sh-card sh-mb-4" style={{ padding: '1.25rem' }}>
+           <h1 style={{ fontSize: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
+             <Users style={{ color: 'var(--primary)' }} size={24} />
              My Project: {myTeam.name}
            </h1>
-           <p className="sh-card-description" style={{ marginBottom: '1.5rem' }}>
+           <p className="sh-card-description" style={{ marginBottom: '1rem', fontSize: '0.875rem' }}>
              Dedicated team workspace. Coordinate your assignments and tasks here.
            </p>
            
-           <div style={{ padding: '1rem', backgroundColor: 'var(--background)', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
-             <strong style={{ fontSize: '0.875rem', display: 'block', marginBottom: '0.75rem', color: 'var(--foreground)' }}>Assigned Team Members:</strong>
-             <div className="sh-flex sh-gap-2 sh-flex-wrap">
+           <div style={{ padding: '0.75rem 1rem', display: 'flex', alignItems: 'center', gap: '1rem', backgroundColor: 'var(--background)', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
+             <strong style={{ fontSize: '0.875rem', color: 'var(--foreground)', whiteSpace: 'nowrap' }}>Assigned Team Members:</strong>
+             <div className="sh-flex sh-gap-1 sh-flex-wrap" style={{ flex: 1 }}>
                {myTeamMembers.length === 0 ? (
-                 <span style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>No other members found.</span>
+                 <span style={{ color: 'var(--muted-foreground)', fontSize: '0.75rem' }}>No other members found.</span>
                ) : (
                  myTeamMembers.map(m => (
-                   <span key={m.id} className="sh-badge" style={{ backgroundColor: m.id === currentUser.id ? 'var(--primary)' : 'rgba(37,99,235,0.1)', color: m.id === currentUser.id ? 'white' : 'var(--primary)' }}>
+                   <span key={m.id} style={{ fontSize: '0.75rem', padding: '0.25rem 0.6rem', borderRadius: '9999px', backgroundColor: m.id === currentUser.id ? 'var(--primary)' : 'rgba(37,99,235,0.1)', color: m.id === currentUser.id ? 'white' : 'var(--primary)', fontWeight: 500 }}>
                      {m.name} {m.id === currentUser.id && '(You)'}
                    </span>
                  ))
@@ -101,11 +101,11 @@ export const Projects: React.FC = () => {
            </div>
          </div>
          
-         <div className="sh-card" style={{ flex: 1, position: 'relative', overflow: 'hidden', padding: 0 }}>
+         <div className="sh-card" style={{ flex: 1, position: 'relative', overflow: 'hidden', padding: 0, display: 'flex', flexDirection: 'column' }}>
            <Chat 
              roomId={myTeam.id} 
              roomName={`${myTeam.name} Secure Comm`} 
-             description={`Private project discussion for ${myTeam.name}.`} 
+             description="" 
            />
          </div>
       </div>

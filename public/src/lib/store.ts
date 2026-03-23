@@ -359,6 +359,7 @@ export interface ChatMessage {
   replyToId?: string;
   replyToUserName?: string;
   replyToText?: string;
+  image?: string;
 }
 
 export const subscribeToChat = (roomId: string, callback: (messages: ChatMessage[]) => void) => {
@@ -383,7 +384,8 @@ export const sendChatMessage = async (
   userName: string, 
   userRole: Role,
   roomId: string,
-  replyData?: { id: string, userName: string, text: string }
+  replyData?: { id: string, userName: string, text: string },
+  image?: string
 ) => {
   const payload: any = {
     text,
@@ -398,6 +400,10 @@ export const sendChatMessage = async (
     payload.replyToId = replyData.id;
     payload.replyToUserName = replyData.userName;
     payload.replyToText = replyData.text;
+  }
+
+  if (image) {
+    payload.image = image;
   }
   
   await addDoc(collection(db, 'chats'), payload);

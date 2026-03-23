@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { loginUser, registerUser, loginWithGoogle, completeProfile, resetPassword } from '../lib/store';
 import type { Role } from '../lib/store';
 
@@ -12,6 +13,7 @@ export const Auth: React.FC = () => {
   // Shared Auth State
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   
@@ -222,7 +224,37 @@ export const Auth: React.FC = () => {
                           </button>
                         )}
                       </div>
-                      <input type="password" className="sh-input" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" />
+                      <div style={{ position: 'relative' }}>
+                        <input 
+                          type={showPassword ? "text" : "password"} 
+                          className="sh-input" 
+                          value={password} 
+                          onChange={(e) => setPassword(e.target.value)} 
+                          required 
+                          placeholder="" 
+                          style={{ paddingRight: '2.5rem' }}
+                        />
+                        <button 
+                          type="button" 
+                          onClick={() => setShowPassword(!showPassword)}
+                          style={{ 
+                            position: 'absolute', 
+                            right: '0.75rem', 
+                            top: '50%', 
+                            transform: 'translateY(-50%)', 
+                            background: 'none', 
+                            border: 'none', 
+                            cursor: 'pointer',
+                            color: 'var(--muted-foreground)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: 0
+                          }}
+                        >
+                          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                      </div>
                     </div>
 
                     {!isLoginView && (

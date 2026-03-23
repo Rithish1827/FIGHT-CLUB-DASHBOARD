@@ -22,7 +22,7 @@ export const MemberDashboard: React.FC = () => {
       }
       loadTasks(currentUser.id);
       const unsubscribe = subscribeToMembers((allMembers) => {
-        setLeaderboard(allMembers.filter(m => m.approvalStatus === 'APPROVED').sort((a,b) => (b.activityPoints || 0) - (a.activityPoints || 0)));
+        setLeaderboard(allMembers.filter(m => m.approvalStatus === 'APPROVED' || m.role === 'CAPTAIN').sort((a,b) => (b.activityPoints || 0) - (a.activityPoints || 0)));
       });
       return () => unsubscribe();
     }

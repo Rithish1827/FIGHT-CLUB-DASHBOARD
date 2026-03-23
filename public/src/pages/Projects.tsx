@@ -23,7 +23,7 @@ export const Projects: React.FC = () => {
     });
     
     const unsubMembers = subscribeToMembers((data) => {
-      setMembers(data.filter(m => m.approvalStatus === 'APPROVED'));
+      setMembers(data.filter(m => m.approvalStatus === 'APPROVED' || m.role === 'CAPTAIN'));
     });
 
     return () => {
@@ -103,7 +103,16 @@ export const Projects: React.FC = () => {
   // Captain View
   const selectedTeam = teams.find(t => t.id === selectedTeamId);
   const selectedTeamMembers = members.filter(m => m.teamId === selectedTeamId);
-  const unassignedMembers = members.filter(m => !m.teamId);
+  let unassignedMembers = members.filter(m => !m.teamId);
+
+  // Fallback: If the Captain is somehow missing from the query results (e.g. from local caching)
+  if (isCaptain && !currentUser.teamId && !unassignedMembers.some(m => m.id === currentUser.id)) {
+    // Make sure they aren't somehow assigned but cached strangely:
+    const inMembers = members.find(m => m.id === currentUser.id);
+    if (!inMembers || !inMembers.teamId) {
+      unassignedMembers = [currentUser, ...unassignedMembers];
+    }
+  }
 
   return (
     <div style={{ padding: '2rem', maxWidth: '1400px', margin: '0 auto', width: '100%' }}>

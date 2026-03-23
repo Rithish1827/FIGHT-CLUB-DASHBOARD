@@ -171,13 +171,12 @@ export const getCurrentUserRecord = async (uid: string): Promise<User | null> =>
 };
 
 export const getAllMembers = async (): Promise<User[]> => {
-  const q = query(collection(db, 'users'), where('role', '==', 'MEMBER'));
-  const snap = await getDocs(q);
+  const snap = await getDocs(collection(db, 'users'));
   return snap.docs.map((d) => d.data() as User);
 };
 
 export const subscribeToMembers = (callback: (members: User[]) => void) => {
-  const q = query(collection(db, 'users'), where('role', '==', 'MEMBER'));
+  const q = query(collection(db, 'users'));
   return onSnapshot(q, (snapshot) => {
     const members = snapshot.docs.map(d => d.data() as User);
     callback(members);
@@ -364,13 +363,13 @@ export interface ChatMessage {
 }
 
 export const subscribeToChat = (roomId: string, callback: (messages: ChatMessage[]) => void) => {
-  const q = query(collection(db, 'chats'), where('roomId', '==', roomId), orderBy('createdAt', 'asc'), limit(100));
+  const q = query(collection(db, 'chats'), where('roomId', '==', roomId), orderBy('createdAt', 'desc'), limit(100));
   return onSnapshot(q, (snapshot) => {
     const messages = snapshot.docs.map(d => ({
       id: d.id,
       ...d.data()
     })) as ChatMessage[];
-    callback(messages);
+    callback(messages.reverse());
   });
 };
 

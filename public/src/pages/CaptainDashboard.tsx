@@ -28,8 +28,8 @@ export const CaptainDashboard: React.FC = () => {
       }
       loadData();
       const unsubscribe = subscribeToMembers((allMembers) => {
-        setApprovedMembers(allMembers.filter(m => m.approvalStatus === 'APPROVED'));
-        setPendingMembers(allMembers.filter(m => m.approvalStatus === 'PENDING'));
+        setApprovedMembers(allMembers.filter(m => m.approvalStatus === 'APPROVED' || m.role === 'CAPTAIN'));
+        setPendingMembers(allMembers.filter(m => m.approvalStatus === 'PENDING' && m.role !== 'CAPTAIN'));
       });
       return () => unsubscribe();
     }

@@ -26,7 +26,7 @@ export const CaptainTasks: React.FC = () => {
     setDataLoading(true);
     try {
       const allMembers = await getAllMembers();
-      setApprovedMembers(allMembers.filter(m => m.approvalStatus === 'APPROVED'));
+      setApprovedMembers(allMembers.filter(m => m.approvalStatus === 'APPROVED' || m.role === 'CAPTAIN'));
       
       const allTasks = await getAllTasks();
       setTasks(allTasks);

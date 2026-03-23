@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getAllMembers, getAllTasks, approveUser, rejectUser, editActivityPoints, approveTaskCompletion, rejectTaskCompletion } from '../lib/store';
+import { subscribeToMembers, getAllTasks, approveUser, rejectUser, editActivityPoints, approveTaskCompletion, rejectTaskCompletion } from '../lib/store';
 import type { User, AppTask } from '../lib/store';
 import { Users, Check, X, UserCheck, BarChart3, Target, Activity, CheckCircle, Clock } from 'lucide-react';
 import { useAuth } from '../components/AuthProvider';
@@ -27,16 +27,17 @@ export const CaptainDashboard: React.FC = () => {
         return;
       }
       loadData();
+      const unsubscribe = subscribeToMembers((allMembers) => {
+        setApprovedMembers(allMembers.filter(m => m.approvalStatus === 'APPROVED'));
+        setPendingMembers(allMembers.filter(m => m.approvalStatus === 'PENDING'));
+      });
+      return () => unsubscribe();
     }
   }, [currentUser, loading, navigate]);
 
   const loadData = async () => {
     setDataLoading(true);
     try {
-      const allMembers = await getAllMembers();
-      setApprovedMembers(allMembers.filter(m => m.approvalStatus === 'APPROVED'));
-      setPendingMembers(allMembers.filter(m => m.approvalStatus === 'PENDING'));
-      
       const allTasks = await getAllTasks();
       setTasks(allTasks);
     } catch (e) {

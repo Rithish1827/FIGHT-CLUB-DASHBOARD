@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getAllMembers, getAllTasks, approveUser, rejectUser } from '../lib/store';
+import { subscribeToMembers, getAllTasks, approveUser, rejectUser } from '../lib/store';
 import type { User, AppTask } from '../lib/store';
 import { TaskCard } from '../components/TaskCard';
 import { Users, UserCheck, Check, X } from 'lucide-react';
@@ -13,15 +13,16 @@ export const CaptainTeam: React.FC = () => {
 
   useEffect(() => {
     loadData();
+    const unsubscribe = subscribeToMembers((allMembers) => {
+      setApprovedMembers(allMembers.filter(m => m.approvalStatus === 'APPROVED'));
+      setPendingMembers(allMembers.filter(m => m.approvalStatus === 'PENDING'));
+    });
+    return () => unsubscribe();
   }, []);
 
   const loadData = async () => {
     setDataLoading(true);
     try {
-      const allMembers = await getAllMembers();
-      setApprovedMembers(allMembers.filter(m => m.approvalStatus === 'APPROVED'));
-      setPendingMembers(allMembers.filter(m => m.approvalStatus === 'PENDING'));
-      
       const allTasks = await getAllTasks();
       setTasks(allTasks);
     } catch (e) {
@@ -101,7 +102,7 @@ export const CaptainTeam: React.FC = () => {
               <p className="sh-card-description" style={{ textAlign: 'center', margin: '1rem 0' }}>No active team members.</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                {approvedMembers.sort((a,b) => (b.points || 0) - (a.points || 0)).map((m, index) => (
+                {approvedMembers.sort((a,b) => (b.activityPoints || 0) - (a.activityPoints || 0)).map((m, index) => (
                   <div 
                     key={m.id} 
                     className="sh-flex-between sh-items-center" 
@@ -115,7 +116,7 @@ export const CaptainTeam: React.FC = () => {
                       <div style={{ fontWeight: 500 }}>{m.name}</div>
                     </div>
                     <div className="sh-badge sh-badge-secondary" style={{ backgroundColor: index === 0 ? 'var(--primary)' : '', color: index === 0 ? 'white' : '' }}>
-                      {m.points || 0} pts
+                      {m.activityPoints || 0} pts
                     </div>
                   </div>
                 ))}
@@ -140,8 +141,8 @@ export const CaptainTeam: React.FC = () => {
               
               <div className="sh-flex sh-gap-4 sh-mb-6">
                 <div style={{ padding: '1rem', backgroundColor: 'rgba(37, 99, 235, 0.1)', borderRadius: 'var(--radius)', flex: 1, textAlign: 'center' }}>
-                  <div style={{ fontSize: '1.875rem', fontWeight: 700, color: 'var(--primary)' }}>{selectedMember.points || 0}</div>
-                  <div className="sh-card-description">Total Points</div>
+                  <div style={{ fontSize: '1.875rem', fontWeight: 700, color: 'var(--primary)' }}>{selectedMember.activityPoints || 0}</div>
+                  <div className="sh-card-description">Activity Points</div>
                 </div>
                 <div style={{ padding: '1rem', backgroundColor: 'rgba(16, 185, 129, 0.1)', borderRadius: 'var(--radius)', flex: 1, textAlign: 'center' }}>
                   <div style={{ fontSize: '1.875rem', fontWeight: 700, color: 'var(--success)' }}>

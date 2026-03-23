@@ -169,6 +169,14 @@ export const getAllMembers = async (): Promise<User[]> => {
   return snap.docs.map((d) => d.data() as User);
 };
 
+export const subscribeToMembers = (callback: (members: User[]) => void) => {
+  const q = query(collection(db, 'users'), where('role', '==', 'MEMBER'));
+  return onSnapshot(q, (snapshot) => {
+    const members = snapshot.docs.map(d => d.data() as User);
+    callback(members);
+  });
+};
+
 export const approveUser = async (userId: string) => {
   await updateDoc(doc(db, 'users', userId), { approvalStatus: 'APPROVED' });
 };
@@ -319,6 +327,10 @@ export interface ChatMessage {
   userName: string;
   userRole: Role;
   createdAt: number;
+  editedAt?: number;
+  replyToId?: string;
+  replyToUserName?: string;
+  replyToText?: string;
 }
 
 export const subscribeToChat = (callback: (messages: ChatMessage[]) => void) => {
@@ -332,12 +344,33 @@ export const subscribeToChat = (callback: (messages: ChatMessage[]) => void) => 
   });
 };
 
-export const sendChatMessage = async (text: string, userId: string, userName: string, userRole: Role) => {
-  await addDoc(collection(db, 'chats'), {
+export const sendChatMessage = async (
+  text: string, 
+  userId: string, 
+  userName: string, 
+  userRole: Role,
+  replyData?: { id: string, userName: string, text: string }
+) => {
+  const payload: any = {
     text,
     userId,
     userName,
     userRole,
     createdAt: Date.now()
+  };
+  
+  if (replyData) {
+    payload.replyToId = replyData.id;
+    payload.replyToUserName = replyData.userName;
+    payload.replyToText = replyData.text;
+  }
+  
+  await addDoc(collection(db, 'chats'), payload);
+};
+
+export const editChatMessage = async (messageId: string, newText: string) => {
+  await updateDoc(doc(db, 'chats', messageId), {
+    text: newText,
+    editedAt: Date.now()
   });
 };

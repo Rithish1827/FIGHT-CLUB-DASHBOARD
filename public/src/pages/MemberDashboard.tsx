@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getTasksForUser, getAllMembers, uploadProofImage, submitTaskForReview } from '../lib/store';
+import { getTasksForUser, subscribeToMembers, uploadProofImage, submitTaskForReview } from '../lib/store';
 import type { AppTask, User } from '../lib/store';
 import { TaskCard } from '../components/TaskCard';
 import { useAuth } from '../components/AuthProvider';
@@ -21,16 +21,10 @@ export const MemberDashboard: React.FC = () => {
         return;
       }
       loadTasks(currentUser.id);
-      // Load leaderboard separately as it's not tied to task loading anymore
-      const loadLeaderboard = async () => {
-        try {
-          const allMembers = await getAllMembers();
-          setLeaderboard(allMembers.filter(m => m.approvalStatus === 'APPROVED').sort((a,b) => (b.activityPoints || 0) - (a.activityPoints || 0)));
-        } catch (e) {
-          console.error("Failed to load leaderboard", e);
-        }
-      };
-      loadLeaderboard();
+      const unsubscribe = subscribeToMembers((allMembers) => {
+        setLeaderboard(allMembers.filter(m => m.approvalStatus === 'APPROVED').sort((a,b) => (b.activityPoints || 0) - (a.activityPoints || 0)));
+      });
+      return () => unsubscribe();
     }
   }, [currentUser, loading, navigate]);
 

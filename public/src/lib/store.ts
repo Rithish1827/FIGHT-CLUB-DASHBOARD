@@ -1,0 +1,327 @@
+import { auth, db } from './firebase';
+export { auth };
+
+import {
+  collection,
+  doc,
+  setDoc,
+  getDoc,
+  getDocs,
+  updateDoc,
+  query,
+  where,
+  deleteDoc,
+  addDoc,
+  onSnapshot,
+  orderBy,
+  limit
+} from 'firebase/firestore';
+
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
+  signOut
+} from 'firebase/auth';
+
+export type Role = 'CAPTAIN' | 'MEMBER';
+export type ApprovalStatus = 'APPROVED' | 'PENDING' | 'PENDING_SKILLS';
+
+export interface User {
+  id: string;
+  name: string;
+  role: Role;
+  points?: number;
+  activityPoints: number;
+  rewardPoints: number;
+  approvalStatus: ApprovalStatus;
+  email: string;
+  primarySkills?: string[];
+  secondarySkills?: string[];
+}
+
+export type TaskStatus = 'PENDING' | 'AWAITING_REVIEW' | 'COMPLETED';
+
+export interface AppTask {
+  id: string;
+  title: string;
+  description: string;
+  assignedTo: string;
+  status: TaskStatus;
+  pointsValue: number;
+  assignedBy: string;
+  createdAt: number;
+  proof?: string;
+  proofType?: 'text' | 'image';
+}
+
+// ----------------------------------------------------------------------------
+// Authentication Flow
+// ----------------------------------------------------------------------------
+
+export const registerUser = async (
+  email: string,
+  password: string,
+  name: string,
+  role: Role,
+  primarySkills?: string[],
+  secondarySkills?: string[],
+  initialActivityPoints: number = 0,
+  initialRewardPoints: number = 0
+) => {
+  const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+  const fbUser = userCredential.user;
+
+  const newUser: User = {
+    id: fbUser.uid,
+    name,
+    email,
+    role,
+    points: 0,
+    activityPoints: initialActivityPoints,
+    rewardPoints: initialRewardPoints,
+    approvalStatus: role === 'CAPTAIN' ? 'APPROVED' : 'PENDING',
+    primarySkills: primarySkills || [],
+    secondarySkills: secondarySkills || []
+  };
+
+  await setDoc(doc(db, 'users', fbUser.uid), newUser);
+  return newUser;
+};
+
+export const loginUser = async (email: string, password: string) => {
+  const userCredential = await signInWithEmailAndPassword(auth, email, password);
+  const userDoc = await getDoc(doc(db, 'users', userCredential.user.uid));
+
+  if (!userDoc.exists()) {
+    throw new Error('User record not found in database.');
+  }
+
+  const userData = userDoc.data() as User;
+
+  if (userData.approvalStatus === 'PENDING') {
+    await signOut(auth);
+    throw new Error('Account pending approval from a Captain.');
+  }
+
+  return userData;
+};
+
+export const loginWithGoogle = async () => {
+  const provider = new GoogleAuthProvider();
+  const userCredential = await signInWithPopup(auth, provider);
+  const fbUser = userCredential.user;
+
+  const userDocRef = doc(db, 'users', fbUser.uid);
+  const userDoc = await getDoc(userDocRef);
+
+  if (!userDoc.exists()) {
+    const newUser: User = {
+      id: fbUser.uid,
+      name: fbUser.displayName || 'Google User',
+      email: fbUser.email || '',
+      role: 'MEMBER',
+      points: 0,
+      activityPoints: 0,
+      rewardPoints: 0,
+      approvalStatus: 'PENDING_SKILLS',
+      primarySkills: [],
+      secondarySkills: []
+    };
+
+    await setDoc(userDocRef, newUser);
+    return newUser;
+  }
+
+  const userData = userDoc.data() as User;
+
+  if (userData.approvalStatus === 'PENDING') {
+    await signOut(auth);
+    throw new Error('Account pending approval from a Captain.');
+  }
+
+  return userData;
+};
+
+export const logout = () => {
+  return signOut(auth);
+};
+
+// ----------------------------------------------------------------------------
+// Data Fetching & Mutations
+// ----------------------------------------------------------------------------
+
+export const getCurrentUserRecord = async (uid: string): Promise<User | null> => {
+  const userDoc = await getDoc(doc(db, 'users', uid));
+  if (userDoc.exists()) return userDoc.data() as User;
+  return null;
+};
+
+export const getAllMembers = async (): Promise<User[]> => {
+  const q = query(collection(db, 'users'), where('role', '==', 'MEMBER'));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => d.data() as User);
+};
+
+export const approveUser = async (userId: string) => {
+  await updateDoc(doc(db, 'users', userId), { approvalStatus: 'APPROVED' });
+};
+
+export const editActivityPoints = async (userId: string, newPoints: number) => {
+  await updateDoc(doc(db, 'users', userId), {
+    activityPoints: newPoints,
+    points: newPoints
+  });
+};
+
+export const rejectUser = async (userId: string) => {
+  await setDoc(doc(db, 'users', userId), { approvalStatus: 'REJECTED' }, { merge: true });
+
+  const { deleteDoc } = await import('firebase/firestore');
+  await deleteDoc(doc(db, 'users', userId));
+};
+
+// ----------------------------------------------------------------------------
+// Tasks
+// ----------------------------------------------------------------------------
+
+export const addTask = async (taskData: Omit<AppTask, 'id' | 'createdAt' | 'status'> & { status?: TaskStatus; proof?: string; proofType?: 'text' | 'image' }) => {
+  const newTaskRef = doc(collection(db, 'tasks'));
+
+  const task: AppTask = {
+    ...taskData,
+    id: newTaskRef.id,
+    createdAt: Date.now(),
+    status: taskData.status || 'PENDING'
+  };
+
+  await setDoc(newTaskRef, task);
+};
+
+export const getAllTasks = async (): Promise<AppTask[]> => {
+  const snap = await getDocs(collection(db, 'tasks'));
+  return snap.docs.map((d) => d.data() as AppTask);
+};
+
+export const getTasksForUser = async (userId: string): Promise<AppTask[]> => {
+  const q = query(collection(db, 'tasks'), where('assignedTo', '==', userId));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => d.data() as AppTask);
+};
+
+export const uploadProofImage = async (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onloadend = () => {
+      resolve(reader.result as string);
+    };
+
+    reader.onerror = () => {
+      reject(new Error('Failed to parse file to Base64'));
+    };
+
+    reader.readAsDataURL(file);
+  });
+};
+
+export const submitTaskForReview = async (
+  taskId: string,
+  proof: string,
+  proofType: 'text' | 'image' = 'text'
+) => {
+  await updateDoc(doc(db, 'tasks', taskId), {
+    status: 'AWAITING_REVIEW',
+    proof,
+    proofType
+  });
+};
+
+export const approveTaskCompletion = async (
+  taskId: string,
+  memberId: string,
+  finalPointsValue: number
+) => {
+  await updateDoc(doc(db, 'tasks', taskId), {
+    status: 'COMPLETED',
+    pointsValue: finalPointsValue
+  });
+
+  const userRef = doc(db, 'users', memberId);
+  const userDoc = await getDoc(userRef);
+
+  if (userDoc.exists()) {
+    const currentActivityPoints = userDoc.data().activityPoints || 0;
+    const legacyPoints = userDoc.data().points || 0;
+
+    await updateDoc(userRef, {
+      activityPoints: currentActivityPoints + finalPointsValue,
+      points: legacyPoints + finalPointsValue
+    });
+  }
+};
+
+export const rejectTaskCompletion = async (taskId: string) => {
+  await updateDoc(doc(db, 'tasks', taskId), {
+    status: 'PENDING',
+    proof: '',
+    proofType: 'text'
+  });
+};
+
+export const deleteTask = async (taskId: string) => {
+  await deleteDoc(doc(db, 'tasks', taskId));
+};
+
+export const completeProfile = async (
+  userId: string,
+  primarySkills: string[],
+  secondarySkills: string[],
+  initialActivityPoints: number = 0,
+  initialRewardPoints: number = 0
+) => {
+  await updateDoc(doc(db, 'users', userId), {
+    primarySkills,
+    secondarySkills,
+    activityPoints: initialActivityPoints,
+    rewardPoints: initialRewardPoints,
+    approvalStatus: 'PENDING'
+  });
+
+  await signOut(auth);
+};
+
+// ----------------------------------------------------------------------------
+// Chat
+// ----------------------------------------------------------------------------
+
+export interface ChatMessage {
+  id?: string;
+  text: string;
+  userId: string;
+  userName: string;
+  userRole: Role;
+  createdAt: number;
+}
+
+export const subscribeToChat = (callback: (messages: ChatMessage[]) => void) => {
+  const q = query(collection(db, 'chats'), orderBy('createdAt', 'asc'), limit(100));
+  return onSnapshot(q, (snapshot) => {
+    const messages = snapshot.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    })) as ChatMessage[];
+    callback(messages);
+  });
+};
+
+export const sendChatMessage = async (text: string, userId: string, userName: string, userRole: Role) => {
+  await addDoc(collection(db, 'chats'), {
+    text,
+    userId,
+    userName,
+    userRole,
+    createdAt: Date.now()
+  });
+};

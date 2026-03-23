@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fight Club Dashboard</title>
+    <script>
+      window.onerror = function(msg, url, line, col, error) {
+        document.body.innerHTML += '<div style="background: red; color: white; padding: 20px; z-index: 99999; position: absolute; top:0; left:0; width: 100vw;"><h2>CRITICAL ERROR</h2><pre>' + msg + '</pre><pre>' + (error ? error.stack : '') + '</pre></div>';
+      };
+      window.addEventListener('unhandledrejection', function(event) {
+        document.body.innerHTML += '<div style="background: darkorange; color: white; padding: 20px; z-index: 99999; position: absolute; top:0; left:0; width: 100vw;"><h2>UNHANDLED PROMISE REJECTION</h2><pre>' + event.reason + '</pre></div>';
+      });
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

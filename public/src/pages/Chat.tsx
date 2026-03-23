@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../components/AuthProvider';
-import { subscribeToChat, sendChatMessage, editChatMessage } from '../lib/store';
+import { subscribeToChat, sendChatMessage, editChatMessage, deleteChatMessage } from '../lib/store';
 import type { ChatMessage } from '../lib/store';
-import { Send, MessageSquare, Edit2, Reply, X } from 'lucide-react';
+import { Send, MessageSquare, Edit2, Reply, X, Trash2 } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 export const Chat: React.FC = () => {
@@ -60,6 +60,16 @@ export const Chat: React.FC = () => {
     setEditingMessageId(null);
   };
 
+  const handleDeleteClick = async (msgId: string) => {
+    if (window.confirm("Are you sure you want to delete this message?")) {
+      try {
+        await deleteChatMessage(msgId);
+      } catch (err) {
+        console.error("Failed to delete message", err);
+      }
+    }
+  };
+
   if (!currentUser) return <div style={{ padding: '2rem' }}>Loading Auth...</div>;
 
   return (
@@ -85,6 +95,7 @@ export const Chat: React.FC = () => {
               const isMe = msg.userId === currentUser.id;
               const isCaptain = msg.userRole === 'CAPTAIN';
               const canEdit = isMe && (Date.now() - msg.createdAt < 15 * 60 * 1000);
+              const canDelete = isMe || currentUser.role === 'CAPTAIN';
 
               return (
                 <div 
@@ -172,6 +183,15 @@ export const Chat: React.FC = () => {
                             style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem', color: 'var(--muted-foreground)' }}
                           >
                             <Edit2 size={14} />
+                          </button>
+                        )}
+                        {canDelete && (
+                          <button 
+                            onClick={() => handleDeleteClick(msg.id!)}
+                            title="Delete"
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem', color: 'var(--destructive)' }}
+                          >
+                            <Trash2 size={14} />
                           </button>
                         )}
                       </div>

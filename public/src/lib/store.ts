@@ -374,3 +374,7 @@ export const editChatMessage = async (messageId: string, newText: string) => {
     editedAt: Date.now()
   });
 };
+
+export const deleteChatMessage = async (messageId: string) => {
+  await deleteDoc(doc(db, 'chats', messageId));
+};

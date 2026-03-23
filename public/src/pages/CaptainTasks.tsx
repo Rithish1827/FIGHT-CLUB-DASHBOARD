@@ -13,7 +13,7 @@ export const CaptainTasks: React.FC = () => {
   
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [assignedTo, setAssignedTo] = useState('');
+  const [assignedTo, setAssignedTo] = useState<string[]>([]);
   const [pointsValue, setPointsValue] = useState(10);
   const [dataLoading, setDataLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'active' | 'completed'>('active');
@@ -39,31 +39,21 @@ export const CaptainTasks: React.FC = () => {
 
   const handleCreateTask = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title || !description || !assignedTo || !currentUser) return;
+    if (!title || !description || assignedTo.length === 0 || !currentUser) return;
     
-    if (assignedTo === 'ALL') {
-      await Promise.all(
-        approvedMembers.map(m => addTask({
-          title,
-          description,
-          assignedTo: m.id,
-          pointsValue: Number(pointsValue),
-          assignedBy: currentUser.id
-        }))
-      );
-    } else {
-      await addTask({
+    await Promise.all(
+      assignedTo.map(memberId => addTask({
         title,
         description,
-        assignedTo,
+        assignedTo: memberId,
         pointsValue: Number(pointsValue),
         assignedBy: currentUser.id
-      });
-    }
+      }))
+    );
     
     setTitle('');
     setDescription('');
-    setAssignedTo('');
+    setAssignedTo([]);
     setPointsValue(10);
     loadData(); 
   };
@@ -123,16 +113,46 @@ export const CaptainTasks: React.FC = () => {
                 <textarea className="sh-textarea" value={description} onChange={e => setDescription(e.target.value)} required placeholder="Provide context..." />
               </div>
 
-              <div className="sh-flex-between sh-gap-4 sh-mb-6">
+              <div className="sh-mb-6" style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
                 <div style={{ flex: 1 }}>
-                  <label className="sh-label">Assign To</label>
-                  <select className="sh-select" value={assignedTo} onChange={e => setAssignedTo(e.target.value)} required>
-                    <option value="" disabled>Select Member</option>
-                    <option value="ALL">All Members</option>
+                  <label className="sh-label sh-mb-2">Assign To Members</label>
+                  <div style={{ 
+                    maxHeight: '180px', 
+                    overflowY: 'auto', 
+                    border: '1px solid var(--border)', 
+                    borderRadius: 'var(--radius)', 
+                    padding: '0.5rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.5rem',
+                    backgroundColor: 'var(--background)'
+                  }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', cursor: 'pointer' }}>
+                      <input 
+                        type="checkbox" 
+                        checked={assignedTo.length === approvedMembers.length && approvedMembers.length > 0}
+                        onChange={(e) => {
+                          if (e.target.checked) setAssignedTo(approvedMembers.map(m => m.id));
+                          else setAssignedTo([]);
+                        }}
+                      />
+                      <strong>Select All</strong>
+                    </label>
+                    <div style={{ borderBottom: '1px solid var(--border)', margin: '0.25rem 0' }} />
                     {approvedMembers.map(m => (
-                      <option key={m.id} value={m.id}>{m.name}</option>
+                      <label key={m.id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', cursor: 'pointer' }}>
+                        <input 
+                          type="checkbox" 
+                          checked={assignedTo.includes(m.id)}
+                          onChange={(e) => {
+                            if (e.target.checked) setAssignedTo([...assignedTo, m.id]);
+                            else setAssignedTo(assignedTo.filter(id => id !== m.id));
+                          }}
+                        />
+                        {m.name}
+                      </label>
                     ))}
-                  </select>
+                  </div>
                 </div>
                 <div style={{ width: '100px' }}>
                   <label className="sh-label">Points</label>
@@ -140,8 +160,8 @@ export const CaptainTasks: React.FC = () => {
                 </div>
               </div>
 
-              <button type="submit" className="sh-button sh-button-primary sh-w-full" disabled={approvedMembers.length === 0}>
-                {approvedMembers.length === 0 ? 'No Approved Members available' : 'Issue Task'}
+              <button type="submit" className="sh-button sh-button-primary sh-w-full" disabled={approvedMembers.length === 0 || assignedTo.length === 0}>
+                {approvedMembers.length === 0 ? 'No Approved Members' : (assignedTo.length === 0 ? 'Select at least one member' : 'Issue Task')}
               </button>
             </form>
           </div>

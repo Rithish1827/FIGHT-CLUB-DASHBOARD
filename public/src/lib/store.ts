@@ -22,7 +22,8 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   GoogleAuthProvider,
-  signOut
+  signOut,
+  sendPasswordResetEmail
 } from 'firebase/auth';
 
 export type Role = 'CAPTAIN' | 'MEMBER';
@@ -146,6 +147,10 @@ export const loginWithGoogle = async () => {
 
 export const logout = () => {
   return signOut(auth);
+};
+
+export const resetPassword = async (email: string) => {
+  return sendPasswordResetEmail(auth, email);
 };
 
 // ----------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loginUser, registerUser, loginWithGoogle, completeProfile } from '../lib/store';
+import { loginUser, registerUser, loginWithGoogle, completeProfile, resetPassword } from '../lib/store';
 import type { Role } from '../lib/store';
 
 import { useAuth } from '../components/AuthProvider';
@@ -124,6 +124,24 @@ export const Auth: React.FC = () => {
     }
   };
 
+  const handleResetPassword = async () => {
+    if (!email) {
+      setErrorMsg('Please enter your email address in the field above first.');
+      return;
+    }
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      await resetPassword(email);
+      alert('Password reset link sent! Check your email inbox.');
+    } catch (err: any) {
+      console.error(err);
+      setErrorMsg(err.message || 'Failed to send password reset email.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const isPendingSkills = currentUser?.approvalStatus === 'PENDING_SKILLS';
 
   return (
@@ -196,7 +214,14 @@ export const Auth: React.FC = () => {
                     </div>
 
                     <div className="sh-mb-6">
-                      <label className="sh-label">Password</label>
+                      <div className="sh-flex-between sh-items-center sh-mb-1">
+                        <label className="sh-label" style={{ marginBottom: 0 }}>Password</label>
+                        {isLoginView && (
+                          <button type="button" onClick={handleResetPassword} className="link-primary" style={{ fontSize: '0.75rem', fontWeight: 500, textDecoration: 'underline' }}>
+                            Forgot password?
+                          </button>
+                        )}
+                      </div>
                       <input type="password" className="sh-input" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" />
                     </div>
 

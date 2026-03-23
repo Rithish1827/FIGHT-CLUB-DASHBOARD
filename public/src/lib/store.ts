@@ -13,8 +13,7 @@ import {
   deleteDoc,
   addDoc,
   onSnapshot,
-  orderBy,
-  limit
+  orderBy
 } from 'firebase/firestore';
 
 import {
@@ -363,13 +362,13 @@ export interface ChatMessage {
 }
 
 export const subscribeToChat = (roomId: string, callback: (messages: ChatMessage[]) => void) => {
-  const q = query(collection(db, 'chats'), where('roomId', '==', roomId), orderBy('createdAt', 'desc'), limit(100));
+  const q = query(collection(db, 'chats'), where('roomId', '==', roomId), orderBy('createdAt', 'asc'));
   return onSnapshot(q, (snapshot) => {
     const messages = snapshot.docs.map(d => ({
       id: d.id,
       ...d.data()
     })) as ChatMessage[];
-    callback(messages.reverse());
+    callback(messages);
   });
 };
 

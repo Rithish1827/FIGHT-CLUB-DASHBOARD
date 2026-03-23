@@ -133,11 +133,12 @@ export const MemberActiveTasks: React.FC = () => {
 
   return (
     <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto' }}>
-      <div className="sh-flex-between sh-items-center sh-mb-6">
-        <h1 style={{ fontSize: '1.875rem' }}>Active Assignments</h1>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
+        <h1 style={{ fontSize: '1.875rem', margin: 0 }}>Active Assignments</h1>
         <button 
           onClick={() => setIsCreatingTask(!isCreatingTask)}
           className="sh-button sh-button-primary"
+          style={{ flexShrink: 0 }}
         >
           <PlusCircle size={18} style={{ marginRight: '0.5rem' }} />
           Log Custom Activity

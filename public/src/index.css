@@ -303,6 +303,7 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
 }
 .sh-items-center {
   align-items: center;

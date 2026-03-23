@@ -44,6 +44,13 @@
   padding: 0;
 }
 
+html, body, #root {
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+}
+
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background-color: var(--background);
@@ -448,12 +455,15 @@ a:hover {
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .app-sidebar {
-    transform: translateX(-100%);
-    transition: transform 0.3s ease-in-out;
+    left: -100%;
+    transform: none; /* remove hardware transform quirks */
+    transition: left 0.3s ease-in-out;
     box-shadow: 4px 0 16px rgba(0, 0, 0, 0.1);
+    background-color: #fff0f0; /* Fallback for blur failure */
   }
   .app-sidebar.open {
-    transform: translateX(0);
+    left: 0;
+    transform: none;
   }
   .mobile-close-btn {
     display: flex !important;
@@ -478,7 +488,9 @@ a:hover {
   }
   .app-main {
     margin-left: 0;
-    padding-top: calc(env(safe-area-inset-top, 0px) + 4rem); /* For the mobile topbar */
+    padding-top: 4rem; /* Fallback */
+    padding-top: calc(env(safe-area-inset-top, 0px) + 4rem); 
+    padding-bottom: 0; /* Fallback */
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .mobile-topbar {
@@ -487,15 +499,17 @@ a:hover {
     top: 0;
     left: 0;
     right: 0;
+    height: 4rem; /* Fallback */
     height: calc(env(safe-area-inset-top, 0px) + 4rem);
+    padding-top: 0; /* Fallback */
     padding-top: env(safe-area-inset-top, 0px);
-    background-color: rgba(255, 245, 245, 0.95);
-    backdrop-filter: blur(8px);
+    background-color: #fff0f0; /* Solid fallback for webview */
     border-bottom: 1px solid var(--border);
     z-index: 10;
     align-items: center;
     justify-content: space-between;
-    padding: 0 1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
   .sh-container {
     padding: 1rem;

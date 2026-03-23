@@ -362,12 +362,17 @@ export interface ChatMessage {
 }
 
 export const subscribeToChat = (roomId: string, callback: (messages: ChatMessage[]) => void) => {
-  const q = query(collection(db, 'chats'), where('roomId', '==', roomId), orderBy('createdAt', 'asc'));
+  // Removing orderBy() completely to avoid ANY hidden composite index requirements
+  const q = query(collection(db, 'chats'), where('roomId', '==', roomId));
   return onSnapshot(q, (snapshot) => {
     const messages = snapshot.docs.map(d => ({
       id: d.id,
       ...d.data()
     })) as ChatMessage[];
+    
+    // Sort safely in-memory so Firebase doesn't panic and kill the chat stream
+    messages.sort((a, b) => a.createdAt - b.createdAt);
+    
     callback(messages);
   });
 };

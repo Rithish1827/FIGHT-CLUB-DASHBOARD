@@ -75,25 +75,37 @@ export const Projects: React.FC = () => {
     const myTeamMembers = members.filter(m => m.teamId === myTeam.id);
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
-         <div style={{ padding: '1rem 2rem', backgroundColor: 'var(--background)', borderBottom: '1px solid var(--border)' }}>
-           <h1 style={{ fontSize: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', padding: '1.5rem', maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
+         <div className="sh-card sh-mb-6">
+           <h1 style={{ fontSize: '1.875rem', display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
              <Users style={{ color: 'var(--primary)' }} />
-             Project: {myTeam.name}
+             My Project: {myTeam.name}
            </h1>
-           <div className="sh-flex sh-gap-2 sh-mt-4 sh-flex-wrap">
-             {myTeamMembers.map(m => (
-               <span key={m.id} className="sh-badge sh-badge-secondary">
-                 {m.name} {m.id === currentUser.id && '(You)'}
-               </span>
-             ))}
+           <p className="sh-card-description" style={{ marginBottom: '1.5rem' }}>
+             Dedicated team workspace. Coordinate your assignments and tasks here.
+           </p>
+           
+           <div style={{ padding: '1rem', backgroundColor: 'var(--background)', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
+             <strong style={{ fontSize: '0.875rem', display: 'block', marginBottom: '0.75rem', color: 'var(--foreground)' }}>Assigned Team Members:</strong>
+             <div className="sh-flex sh-gap-2 sh-flex-wrap">
+               {myTeamMembers.length === 0 ? (
+                 <span style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>No other members found.</span>
+               ) : (
+                 myTeamMembers.map(m => (
+                   <span key={m.id} className="sh-badge" style={{ backgroundColor: m.id === currentUser.id ? 'var(--primary)' : 'rgba(37,99,235,0.1)', color: m.id === currentUser.id ? 'white' : 'var(--primary)' }}>
+                     {m.name} {m.id === currentUser.id && '(You)'}
+                   </span>
+                 ))
+               )}
+             </div>
            </div>
          </div>
-         <div style={{ flex: 1, position: 'relative' }}>
+         
+         <div className="sh-card" style={{ flex: 1, position: 'relative', overflow: 'hidden', padding: 0 }}>
            <Chat 
              roomId={myTeam.id} 
              roomName={`${myTeam.name} Secure Comm`} 
-             description={`Private project discussion for ${myTeam.name}. Captains can monitor this channel.`} 
+             description={`Private project discussion for ${myTeam.name}.`} 
            />
          </div>
       </div>
@@ -156,24 +168,37 @@ export const Projects: React.FC = () => {
                 <p className="sh-card-description">No teams created yet.</p>
               ) : (
                 teams.map(t => {
-                  const teamCount = members.filter(m => m.teamId === t.id).length;
+                  const teamMembers = members.filter(m => m.teamId === t.id);
+                  const teamCount = teamMembers.length;
                   return (
                     <div 
                       key={t.id}
                       onClick={() => setSelectedTeamId(t.id)}
                       style={{ 
-                        padding: '0.75rem', 
-                        borderRadius: '0.5rem', 
+                        padding: '1rem', 
+                        borderRadius: '0.75rem', 
                         border: selectedTeamId === t.id ? '2px solid var(--primary)' : '1px solid var(--border)',
                         backgroundColor: selectedTeamId === t.id ? 'rgba(211, 60, 68, 0.05)' : 'var(--background)',
                         cursor: 'pointer',
                         display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center'
+                        flexDirection: 'column',
+                        gap: '0.75rem'
                       }}
                     >
-                      <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, marginRight: '1rem' }}>{t.name}</div>
-                      <div className="sh-badge" style={{ flexShrink: 0 }}>{teamCount} / 4 Members</div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, marginRight: '1rem', fontSize: '1.125rem' }}>{t.name}</div>
+                        <div className="sh-badge" style={{ flexShrink: 0 }}>{teamCount} / 4</div>
+                      </div>
+                      
+                      {teamCount > 0 && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                          {teamMembers.map(m => (
+                            <span key={m.id} style={{ fontSize: '0.75rem', padding: '0.125rem 0.5rem', backgroundColor: selectedTeamId === t.id ? 'var(--primary)' : 'rgba(37,99,235,0.1)', color: selectedTeamId === t.id ? 'white' : 'var(--primary)', borderRadius: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100px' }}>
+                              {m.name}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 })

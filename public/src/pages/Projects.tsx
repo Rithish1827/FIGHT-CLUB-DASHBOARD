@@ -1,0 +1,244 @@
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../components/AuthProvider';
+import { subscribeToTeams, subscribeToMembers, createTeam, updateUserTeam } from '../lib/store';
+import type { Team, User } from '../lib/store';
+import { Users, FolderPlus, UserPlus, X } from 'lucide-react';
+import { Chat } from './Chat';
+
+export const Projects: React.FC = () => {
+  const { user: currentUser } = useAuth();
+  
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [members, setMembers] = useState<User[]>([]);
+  const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
+  const [newTeamName, setNewTeamName] = useState('');
+  const [isCreatingTeam, setIsCreatingTeam] = useState(false);
+
+  useEffect(() => {
+    const unsubTeams = subscribeToTeams((data) => {
+      setTeams(data);
+      if (currentUser?.role === 'MEMBER' && currentUser.teamId) {
+        setSelectedTeamId(currentUser.teamId);
+      }
+    });
+    
+    const unsubMembers = subscribeToMembers((data) => {
+      setMembers(data.filter(m => m.approvalStatus === 'APPROVED'));
+    });
+
+    return () => {
+      unsubTeams();
+      unsubMembers();
+    };
+  }, [currentUser]);
+
+  const handleCreateTeam = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTeamName.trim()) return;
+    try {
+      await createTeam(newTeamName.trim());
+      setNewTeamName('');
+      setIsCreatingTeam(false);
+    } catch (e) {
+      console.error('Failed to create team', e);
+    }
+  };
+
+  const handleAssignUser = async (userId: string, teamId: string | null) => {
+    try {
+      await updateUserTeam(userId, teamId);
+    } catch (e) {
+      console.error('Failed to assign user', e);
+    }
+  };
+
+  if (!currentUser) return null;
+
+  const isCaptain = currentUser.role === 'CAPTAIN';
+
+  if (!isCaptain) {
+    if (!currentUser.teamId) {
+      return (
+        <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto', textAlign: 'center' }}>
+          <div className="sh-card" style={{ padding: '4rem 2rem' }}>
+            <Users size={48} style={{ color: 'var(--muted-foreground)', marginBottom: '1rem', opacity: 0.5 }} />
+            <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>No Active Project Assigned</h2>
+            <p className="sh-card-description">You have not been assigned to a Project Team yet. Please wait for your Captain to assign you to a group.</p>
+          </div>
+        </div>
+      );
+    }
+
+    const myTeam = teams.find(t => t.id === currentUser.teamId);
+    if (!myTeam) return <div style={{ padding: '2rem' }}>Loading project bounds...</div>;
+
+    const myTeamMembers = members.filter(m => m.teamId === myTeam.id);
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
+         <div style={{ padding: '1rem 2rem', backgroundColor: 'var(--background)', borderBottom: '1px solid var(--border)' }}>
+           <h1 style={{ fontSize: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+             <Users style={{ color: 'var(--primary)' }} />
+             Project: {myTeam.name}
+           </h1>
+           <div className="sh-flex sh-gap-2 sh-mt-4 sh-flex-wrap">
+             {myTeamMembers.map(m => (
+               <span key={m.id} className="sh-badge sh-badge-secondary">
+                 {m.name} {m.id === currentUser.id && '(You)'}
+               </span>
+             ))}
+           </div>
+         </div>
+         <div style={{ flex: 1, position: 'relative' }}>
+           <Chat 
+             roomId={myTeam.id} 
+             roomName={`${myTeam.name} Secure Comm`} 
+             description={`Private project discussion for ${myTeam.name}. Captains can monitor this channel.`} 
+           />
+         </div>
+      </div>
+    );
+  }
+
+  // Captain View
+  const selectedTeam = teams.find(t => t.id === selectedTeamId);
+  const selectedTeamMembers = members.filter(m => m.teamId === selectedTeamId);
+  const unassignedMembers = members.filter(m => !m.teamId);
+
+  return (
+    <div style={{ padding: '2rem', maxWidth: '1400px', margin: '0 auto', width: '100%' }}>
+      <div className="sh-mb-6">
+        <h1 style={{ fontSize: '1.875rem' }}>Project Teams</h1>
+        <p className="sh-card-description" style={{ fontSize: '1rem' }}>Organize members into 3-4 person squads and monitor their communications.</p>
+      </div>
+
+      <div className="sh-grid-1-2">
+        {/* Left Column - Team Management */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          
+          <div className="sh-card">
+            <div className="sh-flex-between sh-items-center sh-mb-4">
+              <h2 className="sh-card-title">Active Teams</h2>
+              <button 
+                onClick={() => setIsCreatingTeam(!isCreatingTeam)}
+                className="sh-button sh-button-outline"
+                style={{ padding: '0.25rem 0.5rem', height: 'auto' }}
+              >
+                <FolderPlus size={16} style={{ marginRight: '0.5rem' }} /> New Team
+              </button>
+            </div>
+
+            {isCreatingTeam && (
+              <form onSubmit={handleCreateTeam} className="sh-mb-4" style={{ display: 'flex', gap: '0.5rem' }}>
+                <input 
+                  type="text" 
+                  className="sh-input" 
+                  placeholder="Team Name..." 
+                  value={newTeamName}
+                  onChange={e => setNewTeamName(e.target.value)}
+                  autoFocus
+                />
+                <button type="submit" className="sh-button sh-button-primary">Save</button>
+              </form>
+            )}
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              {teams.length === 0 ? (
+                <p className="sh-card-description">No teams created yet.</p>
+              ) : (
+                teams.map(t => {
+                  const teamCount = members.filter(m => m.teamId === t.id).length;
+                  return (
+                    <div 
+                      key={t.id}
+                      onClick={() => setSelectedTeamId(t.id)}
+                      style={{ 
+                        padding: '0.75rem', 
+                        borderRadius: '0.5rem', 
+                        border: selectedTeamId === t.id ? '2px solid var(--primary)' : '1px solid var(--border)',
+                        backgroundColor: selectedTeamId === t.id ? 'rgba(211, 60, 68, 0.05)' : 'var(--background)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center'
+                      }}
+                    >
+                      <div style={{ fontWeight: 600 }}>{t.name}</div>
+                      <div className="sh-badge">{teamCount} / 4 Members</div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+
+          <div className="sh-card">
+            <h2 className="sh-card-title sh-mb-4">Unassigned Members</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              {unassignedMembers.length === 0 ? (
+                <p className="sh-card-description">All active members are assigned to a team.</p>
+              ) : (
+                unassignedMembers.map(m => (
+                  <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem', border: '1px solid var(--border)', borderRadius: '0.5rem' }}>
+                    <div style={{ fontWeight: 500 }}>{m.name}</div>
+                    {selectedTeamId && (
+                      <button 
+                        onClick={() => handleAssignUser(m.id, selectedTeamId)}
+                        className="sh-button sh-button-ghost"
+                        style={{ color: 'var(--primary)', padding: '0.25rem 0.5rem', height: 'auto', fontSize: '0.75rem' }}
+                      >
+                        <UserPlus size={14} style={{ marginRight: '0.25rem' }} /> Add to {selectedTeam?.name}
+                      </button>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+        </div>
+
+        {/* Right Column - Team Detail / Chat */}
+        <div className="sh-card" style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '800px' }}>
+          {selectedTeam ? (
+            <>
+              <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border)', backgroundColor: 'var(--background)' }}>
+                <h2 className="sh-card-title sh-mb-4">Viewing: {selectedTeam.name}</h2>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  {selectedTeamMembers.length === 0 ? (
+                    <span className="sh-card-description">Empty team.</span>
+                  ) : (
+                    selectedTeamMembers.map(m => (
+                      <div key={m.id} className="sh-badge sh-badge-secondary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.25rem 0.5rem 0.25rem 0.75rem' }}>
+                        {m.name}
+                        <button 
+                          onClick={() => handleAssignUser(m.id, null)}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted-foreground)' }}
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+              <div style={{ flex: 1, position: 'relative' }}>
+                <Chat 
+                  roomId={selectedTeam.id} 
+                  roomName={`Project: ${selectedTeam.name}`} 
+                  description="Captain Oversight Mode. You can read and participate in their secure channel."
+                />
+              </div>
+            </>
+          ) : (
+            <div style={{ padding: '4rem', textAlign: 'center', color: 'var(--muted-foreground)' }}>
+              <Users size={48} style={{ opacity: 0.2, margin: '0 auto 1rem' }} />
+              <p>Select a team on the left to monitor their project discord and manage their members.</p>
+            </div>
+          )}
+        </div>
+
+      </div>
+    </div>
+  );
+};

@@ -7,6 +7,7 @@ import { CaptainDashboard } from './pages/CaptainDashboard';
 import { MemberDashboard } from './pages/MemberDashboard';
 import { MemberActiveTasks } from './pages/MemberActiveTasks';
 import { Chat } from './pages/Chat';
+import { Projects } from './pages/Projects';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 import { useState } from 'react';
@@ -77,6 +78,11 @@ function App() {
                 <CaptainTeam />
               </AppLayout>
             } />
+            <Route path="/captain/projects" element={
+              <AppLayout>
+                <Projects />
+              </AppLayout>
+            } />
             <Route path="/member" element={<Navigate to="/member/active" replace />} />
             <Route path="/member/dashboard" element={
               <AppLayout>
@@ -86,6 +92,11 @@ function App() {
             <Route path="/member/active" element={
               <AppLayout>
                 <MemberActiveTasks />
+              </AppLayout>
+            } />
+            <Route path="/member/project" element={
+              <AppLayout>
+                <Projects />
               </AppLayout>
             } />
             <Route path="/chat" element={

@@ -5,7 +5,11 @@ import type { ChatMessage } from '../lib/store';
 import { Send, MessageSquare, Edit2, Reply, X, Trash2 } from 'lucide-react';
 import { cn } from '../lib/utils';
 
-export const Chat: React.FC = () => {
+export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: string }> = ({ 
+  roomId = 'global', 
+  roomName = 'Team Discord', 
+  description = 'Global communications channel for all active personnel.' 
+}) => {
   const { user: currentUser } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState('');
@@ -15,11 +19,11 @@ export const Chat: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const unsubscribe = subscribeToChat((newMessages) => {
+    const unsubscribe = subscribeToChat(roomId, (newMessages) => {
       setMessages(newMessages);
     });
     return () => unsubscribe();
-  }, []);
+  }, [roomId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -39,6 +43,7 @@ export const Chat: React.FC = () => {
           currentUser.id, 
           currentUser.name, 
           currentUser.role,
+          roomId,
           replyingTo ? { id: replyingTo.id!, userName: replyingTo.userName, text: replyingTo.text } : undefined
         );
         setReplyingTo(null);
@@ -77,9 +82,9 @@ export const Chat: React.FC = () => {
       <div className="sh-mb-6">
         <h1 style={{ fontSize: '1.875rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <MessageSquare style={{ color: 'var(--primary)' }} />
-          Team Discord
+          {roomName}
         </h1>
-        <p className="sh-card-description" style={{ fontSize: '1rem' }}>Global communications channel for all active personnel.</p>
+        <p className="sh-card-description" style={{ fontSize: '1rem' }}>{description}</p>
       </div>
 
       <div className="sh-card" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: 0 }}>

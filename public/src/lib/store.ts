@@ -40,6 +40,13 @@ export interface User {
   email: string;
   primarySkills?: string[];
   secondarySkills?: string[];
+  teamId?: string | null;
+}
+
+export interface Team {
+  id: string;
+  name: string;
+  createdAt: number;
 }
 
 export type TaskStatus = 'PENDING' | 'AWAITING_REVIEW' | 'COMPLETED';
@@ -175,6 +182,28 @@ export const subscribeToMembers = (callback: (members: User[]) => void) => {
     const members = snapshot.docs.map(d => d.data() as User);
     callback(members);
   });
+};
+
+export const createTeam = async (name: string) => {
+  const newTeamRef = doc(collection(db, 'teams'));
+  const team: Team = {
+    id: newTeamRef.id,
+    name,
+    createdAt: Date.now()
+  };
+  await setDoc(newTeamRef, team);
+  return team;
+};
+
+export const subscribeToTeams = (callback: (teams: Team[]) => void) => {
+  const q = query(collection(db, 'teams'), orderBy('createdAt', 'asc'));
+  return onSnapshot(q, (snapshot) => {
+    callback(snapshot.docs.map(d => d.data() as Team));
+  });
+};
+
+export const updateUserTeam = async (userId: string, teamId: string | null) => {
+  await updateDoc(doc(db, 'users', userId), { teamId });
 };
 
 export const approveUser = async (userId: string) => {
@@ -327,14 +356,15 @@ export interface ChatMessage {
   userName: string;
   userRole: Role;
   createdAt: number;
+  roomId: string;
   editedAt?: number;
   replyToId?: string;
   replyToUserName?: string;
   replyToText?: string;
 }
 
-export const subscribeToChat = (callback: (messages: ChatMessage[]) => void) => {
-  const q = query(collection(db, 'chats'), orderBy('createdAt', 'asc'), limit(100));
+export const subscribeToChat = (roomId: string, callback: (messages: ChatMessage[]) => void) => {
+  const q = query(collection(db, 'chats'), where('roomId', '==', roomId), orderBy('createdAt', 'asc'), limit(100));
   return onSnapshot(q, (snapshot) => {
     const messages = snapshot.docs.map(d => ({
       id: d.id,
@@ -349,6 +379,7 @@ export const sendChatMessage = async (
   userId: string, 
   userName: string, 
   userRole: Role,
+  roomId: string,
   replyData?: { id: string, userName: string, text: string }
 ) => {
   const payload: any = {
@@ -356,6 +387,7 @@ export const sendChatMessage = async (
     userId,
     userName,
     userRole,
+    roomId,
     createdAt: Date.now()
   };
   

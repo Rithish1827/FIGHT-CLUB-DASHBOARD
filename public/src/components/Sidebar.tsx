@@ -1,13 +1,62 @@
-import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { Home, LogOut, CheckSquare, Users, MessageSquare } from 'lucide-react';
-import { logout } from '../lib/store';
+import { logout, subscribeToChat, type ChatMessage } from '../lib/store';
 import { cn } from '../lib/utils';
 import { useAuth } from './AuthProvider';
 
 export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
+  
+  const [unreadCount, setUnreadCount] = useState(0);
+  const lastMessageTimeRef = useRef<number>(Date.now());
+  const initialLoadRef = useRef(true);
+
+  useEffect(() => {
+    if (!user) return;
+    
+    if ('Notification' in window && window.Notification.permission === 'default') {
+      window.Notification.requestPermission();
+    }
+
+    const unsubscribe = subscribeToChat((messages) => {
+      if (initialLoadRef.current) {
+        if (messages.length > 0) {
+          lastMessageTimeRef.current = messages[messages.length - 1].createdAt;
+        }
+        initialLoadRef.current = false;
+        return;
+      }
+
+      if (messages.length === 0) return;
+      
+      const latestMsg = messages[messages.length - 1];
+      if (latestMsg.createdAt > lastMessageTimeRef.current) {
+        lastMessageTimeRef.current = latestMsg.createdAt;
+        
+        if (window.location.pathname !== '/chat' && latestMsg.userId !== user.id) {
+          setUnreadCount(prev => prev + 1);
+          
+          if ('Notification' in window && window.Notification.permission === 'granted') {
+            new window.Notification(`Team Discord: ${latestMsg.userName}`, {
+              body: latestMsg.text,
+              icon: '/logo.png'
+            });
+          }
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
+  useEffect(() => {
+    if (location.pathname === '/chat') {
+      setUnreadCount(0);
+    }
+  }, [location.pathname]);
   
   const handleLogout = async () => {
     await logout();
@@ -86,11 +135,25 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
           className={({ isActive }) => cn(
             "sh-flex sh-items-center sh-gap-2 sh-button sh-button-ghost",
             isActive ? "sh-button-secondary font-medium" : "text-muted-foreground",
-            "justify-start w-full"
+            "justify-start w-full relative"
           )}
           style={{ justifyContent: 'flex-start', color: '#5865F2' }} // Discord color hint
         >
-          <MessageSquare size={18} style={{ color: '#5865F2' }} /> Team Discord
+          <MessageSquare size={18} style={{ color: '#5865F2' }} /> 
+          <span style={{ flex: 1, textAlign: 'left' }}>Team Discord</span>
+          {unreadCount > 0 && (
+            <span style={{ 
+              backgroundColor: '#ef4444', 
+              color: 'white', 
+              fontSize: '0.7rem', 
+              fontWeight: 'bold', 
+              padding: '2px 6px', 
+              borderRadius: '999px',
+              marginLeft: 'auto'
+            }}>
+              {unreadCount}
+            </span>
+          )}
         </NavLink>
       </div>
 

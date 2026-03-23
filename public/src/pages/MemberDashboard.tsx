@@ -263,15 +263,15 @@ export const MemberDashboard: React.FC = () => {
                         marginBottom: index === 0 ? '0.5rem' : '0'
                       }}
                     >
-                      <div className="sh-flex sh-items-center sh-gap-3">
-                        <div style={{ fontWeight: 800, fontSize: index === 0 ? '1.5rem' : '1.25rem', color: iconColor, width: '30px', textAlign: 'center' }}>
+                      <div className="sh-flex sh-items-center sh-gap-3" style={{ flex: 1, minWidth: 0, marginRight: '1rem' }}>
+                        <div style={{ fontWeight: 800, fontSize: index === 0 ? '1.5rem' : '1.25rem', color: iconColor, width: '30px', textAlign: 'center', flexShrink: 0 }}>
                           #{index + 1}
                         </div>
-                        <div style={{ fontWeight: m.id === currentUser.id ? 700 : 600, fontSize: index === 0 ? '1.125rem' : '1rem', color: m.id === currentUser.id ? 'var(--foreground)' : '' }}>
+                        <div style={{ fontWeight: m.id === currentUser.id ? 700 : 600, fontSize: index === 0 ? '1.125rem' : '1rem', color: m.id === currentUser.id ? 'var(--foreground)' : '', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {m.name} {m.id === currentUser.id && '(You)'}
                         </div>
                       </div>
-                      <div className="sh-badge sh-badge-secondary" style={{ backgroundColor: badgeBgColor || 'var(--primary)', color: badgeTextColor || 'white', fontWeight: 700, fontSize: index === 0 ? '1rem' : '0.875rem', padding: '0.25rem 0.75rem', border: 'none' }}>
+                      <div className="sh-badge sh-badge-secondary" style={{ backgroundColor: badgeBgColor || 'var(--primary)', color: badgeTextColor || 'white', fontWeight: 700, fontSize: index === 0 ? '1rem' : '0.875rem', padding: '0.25rem 0.75rem', border: 'none', flexShrink: 0 }}>
                         {m.activityPoints || 0} pts
                       </div>
                     </div>

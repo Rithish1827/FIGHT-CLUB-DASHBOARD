@@ -73,8 +73,8 @@ export const CaptainTeam: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                 {pendingMembers.map((m) => (
                   <div key={m.id} className="sh-flex-between sh-items-center" style={{ padding: '0.75rem', backgroundColor: 'var(--background)', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
-                    <div style={{ fontWeight: 500 }}>{m.name}</div>
-                    <div className="sh-flex sh-gap-2">
+                    <div style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, marginRight: '1rem' }}>{m.name}</div>
+                    <div className="sh-flex sh-gap-2" style={{ flexShrink: 0 }}>
                       <button onClick={() => handleApprove(m.id)} className="sh-button sh-button-ghost" style={{ padding: '0.25rem', height: 'auto', color: 'var(--success)' }} title="Approve">
                         <Check size={18} />
                       </button>
@@ -111,11 +111,11 @@ export const CaptainTeam: React.FC = () => {
                     onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--secondary)'}
                     onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index === 0 ? 'rgba(37, 99, 235, 0.05)' : 'var(--background)'}
                   >
-                    <div className="sh-flex sh-items-center sh-gap-3">
-                      <div style={{ fontWeight: 600, color: index === 0 ? 'var(--primary)' : 'var(--muted-foreground)', width: '20px' }}>#{index + 1}</div>
-                      <div style={{ fontWeight: 500 }}>{m.name}</div>
+                    <div className="sh-flex sh-items-center sh-gap-3" style={{ flex: 1, minWidth: 0, marginRight: '1rem' }}>
+                      <div style={{ fontWeight: 600, color: index === 0 ? 'var(--primary)' : 'var(--muted-foreground)', width: '20px', flexShrink: 0 }}>#{index + 1}</div>
+                      <div style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</div>
                     </div>
-                    <div className="sh-badge sh-badge-secondary" style={{ backgroundColor: index === 0 ? 'var(--primary)' : '', color: index === 0 ? 'white' : '' }}>
+                    <div className="sh-badge sh-badge-secondary" style={{ backgroundColor: index === 0 ? 'var(--primary)' : '', color: index === 0 ? 'white' : '', flexShrink: 0 }}>
                       {m.activityPoints || 0} pts
                     </div>
                   </div>

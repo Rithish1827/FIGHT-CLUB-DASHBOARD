@@ -36,19 +36,21 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   return (
     <div className="sh-card" style={{ padding: '1.25rem', marginBottom: '1rem' }}>
 
-      <div className="sh-flex-between sh-items-center" style={{ marginBottom: '0.75rem' }}>
-        <div className="sh-flex sh-items-center sh-gap-2">
-          {isCompleted ? (
-            <CheckCircle size={18} style={{ color: 'var(--success)' }} />
-          ) : isAwaiting ? (
-            <AlertCircle size={18} style={{ color: 'var(--primary)' }} />
-          ) : (
-            <Clock size={18} style={{ color: '#d97706' }} />
-          )}
-          <h4 className="sh-card-title">{task.title}</h4>
+      <div className="sh-flex-between sh-items-start" style={{ marginBottom: '0.75rem', gap: '1rem' }}>
+        <div className="sh-flex sh-items-start sh-gap-2" style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ marginTop: '0.125rem', flexShrink: 0 }}>
+            {isCompleted ? (
+              <CheckCircle size={18} style={{ color: 'var(--success)' }} />
+            ) : isAwaiting ? (
+              <AlertCircle size={18} style={{ color: 'var(--primary)' }} />
+            ) : (
+              <Clock size={18} style={{ color: '#d97706' }} />
+            )}
+          </div>
+          <h4 className="sh-card-title" style={{ margin: 0, wordBreak: 'break-word' }}>{task.title}</h4>
         </div>
 
-        <div className="sh-flex sh-items-center sh-gap-3">
+        <div className="sh-flex sh-items-center sh-gap-3" style={{ flexShrink: 0 }}>
           <span className={cn(
             "sh-badge",
             isCompleted ? "sh-badge-success" :
@@ -70,7 +72,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         </div>
       </div>
 
-      <p className="sh-card-description" style={{ marginBottom: '1rem' }}>
+      <p className="sh-card-description" style={{ marginBottom: '1rem', wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}>
         {task.description}
       </p>
 
@@ -91,7 +93,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
               style={{ width: '100%', borderRadius: '8px', marginTop: '8px' }}
             />
           ) : (
-            <p>{task.proof}</p>
+            <p style={{ wordBreak: 'break-word', whiteSpace: 'pre-wrap', margin: '0.5rem 0 0 0' }}>{task.proof}</p>
           )}
         </div>
       )}

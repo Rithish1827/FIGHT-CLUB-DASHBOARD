@@ -172,8 +172,8 @@ export const Projects: React.FC = () => {
                         alignItems: 'center'
                       }}
                     >
-                      <div style={{ fontWeight: 600 }}>{t.name}</div>
-                      <div className="sh-badge">{teamCount} / 4 Members</div>
+                      <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, marginRight: '1rem' }}>{t.name}</div>
+                      <div className="sh-badge" style={{ flexShrink: 0 }}>{teamCount} / 4 Members</div>
                     </div>
                   );
                 })
@@ -189,12 +189,12 @@ export const Projects: React.FC = () => {
               ) : (
                 unassignedMembers.map(m => (
                   <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem', border: '1px solid var(--border)', borderRadius: '0.5rem' }}>
-                    <div style={{ fontWeight: 500 }}>{m.name}</div>
+                    <div style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, marginRight: '1rem' }}>{m.name}</div>
                     {selectedTeamId && (
                       <button 
                         onClick={() => handleAssignUser(m.id, selectedTeamId)}
                         className="sh-button sh-button-ghost"
-                        style={{ color: 'var(--primary)', padding: '0.25rem 0.5rem', height: 'auto', fontSize: '0.75rem' }}
+                        style={{ color: 'var(--primary)', padding: '0.25rem 0.5rem', height: 'auto', fontSize: '0.75rem', flexShrink: 0 }}
                       >
                         <UserPlus size={14} style={{ marginRight: '0.25rem' }} /> Add to {selectedTeam?.name}
                       </button>

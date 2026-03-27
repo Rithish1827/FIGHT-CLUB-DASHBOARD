@@ -308,35 +308,40 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
                     </div>
                     
                     {/* Hover Actions */}
-                    {hoveredMsgId === msg.id && (
-                      <div style={{ display: 'flex', gap: '0.25rem' }}>
+                    <div style={{ 
+                      display: 'flex', 
+                      gap: '0.25rem',
+                      opacity: hoveredMsgId === msg.id ? 1 : 0,
+                      pointerEvents: hoveredMsgId === msg.id ? 'auto' : 'none',
+                      transition: 'opacity 0.15s ease-in-out',
+                      flexShrink: 0
+                    }}>
+                      <button 
+                        onClick={() => handleReplyClick(msg)}
+                        title="Reply"
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem', color: 'var(--muted-foreground)' }}
+                      >
+                        <Reply size={14} />
+                      </button>
+                      {canEdit && (
                         <button 
-                          onClick={() => handleReplyClick(msg)}
-                          title="Reply"
+                          onClick={() => handleEditClick(msg)}
+                          title="Edit (within 15m)"
                           style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem', color: 'var(--muted-foreground)' }}
                         >
-                          <Reply size={14} />
+                          <Edit2 size={14} />
                         </button>
-                        {canEdit && (
-                          <button 
-                            onClick={() => handleEditClick(msg)}
-                            title="Edit (within 15m)"
-                            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem', color: 'var(--muted-foreground)' }}
-                          >
-                            <Edit2 size={14} />
-                          </button>
-                        )}
-                        {canDelete && (
-                          <button 
-                            onClick={() => handleDeleteClick(msg.id!)}
-                            title="Delete"
-                            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem', color: 'var(--destructive)' }}
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        )}
-                      </div>
-                    )}
+                      )}
+                      {canDelete && (
+                        <button 
+                          onClick={() => handleDeleteClick(msg.id!)}
+                          title="Delete"
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem', color: 'var(--destructive)' }}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               );

@@ -288,16 +288,18 @@ export const Projects: React.FC = () => {
                     </button>
                   </div>
                 ) : (
-                  <div className="sh-flex-between sh-items-start sh-mb-4">
-                    <h2 className="sh-card-title">Viewing: {selectedTeam.name}</h2>
-                    <div className="sh-flex sh-gap-2">
+                  <div className="sh-flex-between sh-items-start sh-mb-2">
+                    <h3 className="sh-card-title" style={{ fontSize: '1.125rem', flex: 1, marginRight: '1rem', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                      Viewing: {selectedTeam.name}
+                    </h3>
+                    <div className="sh-flex sh-gap-1" style={{ flexShrink: 0 }}>
                       <button 
                         onClick={() => { setEditingTeamId(selectedTeam.id); setEditTeamName(selectedTeam.name); }}
                         className="sh-button sh-button-ghost"
                         style={{ padding: '0.5rem', color: 'var(--foreground)', height: 'auto' }}
                         title="Rename Project"
                       >
-                        <Edit2 size={18} />
+                        <Edit2 size={16} />
                       </button>
                       <button 
                         onClick={() => handleDeleteTeam(selectedTeam.id)}
@@ -305,7 +307,7 @@ export const Projects: React.FC = () => {
                         style={{ padding: '0.5rem', color: 'var(--destructive)', height: 'auto' }}
                         title="Delete Project"
                       >
-                        <Trash2 size={18} />
+                        <Trash2 size={16} />
                       </button>
                     </div>
                   </div>

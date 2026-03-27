@@ -438,3 +438,55 @@ export const editChatMessage = async (messageId: string, newText: string) => {
 export const deleteChatMessage = async (messageId: string) => {
   await deleteDoc(doc(db, 'chats', messageId));
 };
+
+export const getAvailableRoomsForUser = async (user: User): Promise<{id: string, name: string}[]> => {
+  const rooms = [{ id: 'global', name: 'Global Chat' }];
+  
+  if (user.role === 'CAPTAIN') {
+    const { getDocs, collection } = await import('firebase/firestore');
+    const teamsSnap = await getDocs(collection(db, 'teams'));
+    teamsSnap.docs.forEach(d => {
+      rooms.push({ id: d.id, name: `Project: ${d.data().name}` });
+    });
+  } else if (user.teamId) {
+    const { getDoc, doc } = await import('firebase/firestore');
+    const teamDoc = await getDoc(doc(db, 'teams', user.teamId));
+    if (teamDoc.exists()) {
+      rooms.push({ id: user.teamId, name: `Project: ${teamDoc.data().name}` });
+    }
+  }
+  return rooms;
+};
+
+export const forwardMessages = async (messageIds: string[], targetRoomId: string, currentUser: User) => {
+  const { getDoc, doc, addDoc, collection } = await import('firebase/firestore');
+  const chatsRef = collection(db, 'chats');
+  
+  // To keep chronological order, fetch all then sort, but since they are independent docs, 
+  // we can fetch them, sort them by createdAt, and then insert them.
+  const fetchedDocs = [];
+  for (const id of messageIds) {
+    const msgDoc = await getDoc(doc(db, 'chats', id));
+    if (msgDoc.exists()) {
+      fetchedDocs.push(msgDoc.data() as ChatMessage);
+    }
+  }
+  
+  fetchedDocs.sort((a, b) => a.createdAt - b.createdAt);
+  
+  for (const data of fetchedDocs) {
+    const payload: any = {
+      text: `[Forwarded from ${data.userName}]\n${data.text}`,
+      userId: currentUser.id,
+      userName: currentUser.name,
+      userRole: currentUser.role,
+      roomId: targetRoomId,
+      createdAt: Date.now()
+    };
+    if (data.image) payload.image = data.image;
+    
+    await addDoc(chatsRef, payload);
+    // Add a tiny delay to ensure proper ordering in target room
+    await new Promise(r => setTimeout(r, 10));
+  }
+};

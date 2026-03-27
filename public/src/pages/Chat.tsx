@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../components/AuthProvider';
-import { subscribeToChat, sendChatMessage, editChatMessage, deleteChatMessage, uploadProofImage } from '../lib/store';
+import { subscribeToChat, sendChatMessage, editChatMessage, deleteChatMessage, uploadProofImage, getAvailableRoomsForUser, forwardMessages } from '../lib/store';
 import type { ChatMessage } from '../lib/store';
-import { Send, MessageSquare, Edit2, Reply, X, Trash2, Image as ImageIcon } from 'lucide-react';
+import { Send, MessageSquare, Edit2, Reply, X, Trash2, Image as ImageIcon, CheckSquare } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: string }> = ({ 
@@ -19,6 +19,14 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Bulk Actions State
+  const [selectedMessageIds, setSelectedMessageIds] = useState<Set<string>>(new Set());
+  const [isSelectionMode, setIsSelectionMode] = useState(false);
+  const [showForwardModal, setShowForwardModal] = useState(false);
+  const [availableRooms, setAvailableRooms] = useState<{id: string, name: string}[]>([]);
+  const [forwardTargetRoom, setForwardTargetRoom] = useState<string>('');
+  const [isProcessingBatch, setIsProcessingBatch] = useState(false);
 
   useEffect(() => {
     const unsubscribe = subscribeToChat(roomId, (newMessages) => {
@@ -91,16 +99,87 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
     }
   };
 
+  const handleBulkDelete = async () => {
+    if (!currentUser) return;
+    const toDelete = Array.from(selectedMessageIds).filter(id => {
+      const msg = messages.find(m => m.id === id);
+      return msg && (msg.userId === currentUser.id || currentUser.role === 'CAPTAIN');
+    });
+
+    if (toDelete.length === 0) {
+      alert("You don't have permission to delete the selected messages.");
+      return;
+    }
+
+    if (window.confirm(`Are you sure you want to delete ${toDelete.length} messages?`)) {
+      setIsProcessingBatch(true);
+      try {
+        for (const id of toDelete) {
+          await deleteChatMessage(id);
+        }
+        setSelectedMessageIds(new Set());
+        setIsSelectionMode(false);
+      } catch (err) {
+        console.error("Failed to delete messages", err);
+      } finally {
+        setIsProcessingBatch(false);
+      }
+    }
+  };
+
+  const handleBulkForward = async () => {
+    if (!currentUser) return;
+    setIsProcessingBatch(true);
+    try {
+      const rooms = await getAvailableRoomsForUser(currentUser);
+      setAvailableRooms(rooms);
+      setForwardTargetRoom('');
+      setShowForwardModal(true);
+    } catch (err) {
+      console.error("Failed to fetch rooms", err);
+    } finally {
+      setIsProcessingBatch(false);
+    }
+  };
+
+  const confirmForward = async () => {
+    if (!currentUser || !forwardTargetRoom) return;
+    setIsProcessingBatch(true);
+    try {
+      await forwardMessages(Array.from(selectedMessageIds), forwardTargetRoom, currentUser);
+      setShowForwardModal(false);
+      setSelectedMessageIds(new Set());
+      setIsSelectionMode(false);
+    } catch (err) {
+      console.error("Failed to forward messages", err);
+    } finally {
+      setIsProcessingBatch(false);
+    }
+  };
+
   if (!currentUser) return <div style={{ padding: '2rem' }}>Loading Auth...</div>;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', padding: '2rem', maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
-      <div className="sh-mb-6">
-        <h1 style={{ fontSize: '1.875rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <MessageSquare style={{ color: 'var(--primary)' }} />
-          {roomName}
-        </h1>
-        <p className="sh-card-description" style={{ fontSize: '1rem' }}>{description}</p>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '1rem', margin: '0 0', width: '100%' }}>
+      <div className="sh-mb-4 sh-flex-between sh-items-center" style={{ gap: '1rem' }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h1 style={{ fontSize: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
+            <MessageSquare style={{ color: 'var(--primary)', flexShrink: 0 }} size={20} />
+            <span style={{ display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'break-all' }}>{roomName}</span>
+          </h1>
+          {description && <p className="sh-card-description" style={{ fontSize: '0.875rem', marginTop: '0.25rem', display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{description}</p>}
+        </div>
+        <button 
+          onClick={() => {
+            setIsSelectionMode(!isSelectionMode);
+            setSelectedMessageIds(new Set());
+          }}
+          className={`sh-button ${isSelectionMode ? 'sh-button-primary' : 'sh-button-outline'}`}
+          style={{ height: 'auto', padding: '0.5rem 1rem' }}
+        >
+          <CheckSquare size={16} style={{ marginRight: '0.5rem' }} />
+          {isSelectionMode ? 'Cancel Selection' : 'Select'}
+        </button>
       </div>
 
       <div className="sh-card" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: 0 }}>
@@ -123,15 +202,26 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
                   key={msg.id} 
                   onMouseEnter={() => setHoveredMsgId(msg.id!)}
                   onMouseLeave={() => setHoveredMsgId(null)}
+                  onClick={() => {
+                    if (isSelectionMode && msg.id) {
+                      const newSet = new Set(selectedMessageIds);
+                      if (newSet.has(msg.id)) newSet.delete(msg.id);
+                      else newSet.add(msg.id);
+                      setSelectedMessageIds(newSet);
+                    }
+                  }}
                   style={{ 
                     display: 'flex', 
                     flexDirection: 'column', 
                     alignItems: isMe ? 'flex-end' : 'flex-start',
                     width: '100%',
-                    position: 'relative'
+                    position: 'relative',
+                    cursor: isSelectionMode ? 'pointer' : 'default',
+                    opacity: isSelectionMode && msg.id && !selectedMessageIds.has(msg.id) ? 0.7 : 1,
+                    transition: 'opacity 0.2s'
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem', pointerEvents: isSelectionMode ? 'none' : 'auto' }}>
                     {!isMe && (
                       <span style={{ fontSize: '0.875rem', fontWeight: 600, color: isCaptain ? 'var(--primary)' : 'var(--foreground)' }}>
                         {msg.userName}
@@ -148,7 +238,15 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
                     </span>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: isMe ? 'row-reverse' : 'row', maxWidth: '85%' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: isMe ? 'row-reverse' : 'row', maxWidth: '85%', pointerEvents: isSelectionMode ? 'none' : 'auto' }}>
+                    {isSelectionMode && (
+                      <input 
+                        type="checkbox" 
+                        checked={msg.id ? selectedMessageIds.has(msg.id) : false}
+                        readOnly
+                        style={{ width: '1.125rem', height: '1.125rem', accentColor: 'var(--primary)' }}
+                      />
+                    )}
                     <div style={{ position: 'relative' }}>
                       {msg.replyToText && (
                         <div style={{
@@ -240,6 +338,30 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
           )}
           <div ref={messagesEndRef} />
         </div>
+
+        {isSelectionMode && selectedMessageIds.size > 0 && (
+          <div style={{ padding: '0.75rem 1.5rem', backgroundColor: 'var(--primary)', color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+            <span style={{ fontWeight: 600 }}>{selectedMessageIds.size} message(s) selected</span>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <button 
+                onClick={handleBulkForward}
+                disabled={isProcessingBatch}
+                className="sh-button"
+                style={{ backgroundColor: 'rgba(255,255,255,0.2)', color: 'white', border: 'none', height: 'auto', padding: '0.5rem 1rem' }}
+              >
+                Forward
+              </button>
+              <button 
+                onClick={handleBulkDelete}
+                disabled={isProcessingBatch}
+                className="sh-button"
+                style={{ backgroundColor: 'var(--destructive)', color: 'white', border: 'none', height: 'auto', padding: '0.5rem 1rem' }}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Message Input */}
         <div style={{ padding: '1rem', borderTop: '1px solid var(--border)', backgroundColor: 'var(--card)' }}>
@@ -333,6 +455,47 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
            </form>
         </div>
       </div>
+
+      {showForwardModal && (
+        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="sh-card" style={{ width: '100%', maxWidth: '400px', backgroundColor: 'var(--background)' }}>
+            <h2 className="sh-card-title sh-mb-4">Forward Messages</h2>
+            <p className="sh-card-description sh-mb-4">Select a channel to forward {selectedMessageIds.size} message(s) to.</p>
+            
+            <select 
+              className="sh-input sh-mb-6"
+              value={forwardTargetRoom}
+              onChange={(e) => setForwardTargetRoom(e.target.value)}
+            >
+              <option value="" disabled>Select a target channel...</option>
+              {availableRooms.filter(r => r.id !== roomId).length === 0 ? (
+                <option value="" disabled>No other channels available</option>
+              ) : (
+                availableRooms.filter(r => r.id !== roomId).map(r => (
+                  <option key={r.id} value={r.id}>{r.name}</option>
+                ))
+              )}
+            </select>
+
+            <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+              <button 
+                onClick={() => setShowForwardModal(false)} 
+                className="sh-button sh-button-ghost"
+                disabled={isProcessingBatch}
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={confirmForward} 
+                className="sh-button sh-button-primary"
+                disabled={!forwardTargetRoom || isProcessingBatch}
+              >
+                {isProcessingBatch ? 'Forwarding...' : 'Confirm Forward'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

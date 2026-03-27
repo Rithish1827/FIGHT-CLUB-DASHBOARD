@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../components/AuthProvider';
-import { subscribeToTeams, subscribeToMembers, createTeam, updateUserTeam } from '../lib/store';
+import { subscribeToTeams, subscribeToMembers, createTeam, updateUserTeam, updateTeam, deleteTeam } from '../lib/store';
 import type { Team, User } from '../lib/store';
-import { Users, FolderPlus, UserPlus, X } from 'lucide-react';
+import { Users, FolderPlus, UserPlus, X, Edit2, Trash2, Check } from 'lucide-react';
 import { Chat } from './Chat';
 
 export const Projects: React.FC = () => {
@@ -13,6 +13,8 @@ export const Projects: React.FC = () => {
   const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
   const [newTeamName, setNewTeamName] = useState('');
   const [isCreatingTeam, setIsCreatingTeam] = useState(false);
+  const [editingTeamId, setEditingTeamId] = useState<string | null>(null);
+  const [editTeamName, setEditTeamName] = useState('');
 
   useEffect(() => {
     const unsubTeams = subscribeToTeams((data) => {
@@ -49,6 +51,27 @@ export const Projects: React.FC = () => {
       await updateUserTeam(userId, teamId);
     } catch (e) {
       console.error('Failed to assign user', e);
+    }
+  };
+
+  const handleUpdateTeam = async (teamId: string) => {
+    if (!editTeamName.trim()) return;
+    try {
+      await updateTeam(teamId, editTeamName.trim());
+      setEditingTeamId(null);
+    } catch (e) {
+      console.error('Failed to update team', e);
+    }
+  };
+
+  const handleDeleteTeam = async (teamId: string) => {
+    if (window.confirm('Are you sure you want to delete this project? This will remove all assigned members and delete all chat history. This action cannot be undone.')) {
+      try {
+        await deleteTeam(teamId);
+        if (selectedTeamId === teamId) setSelectedTeamId(null);
+      } catch (e) {
+        console.error('Failed to delete team', e);
+      }
     }
   };
 
@@ -237,7 +260,56 @@ export const Projects: React.FC = () => {
           {selectedTeam ? (
             <>
               <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border)', backgroundColor: 'var(--background)' }}>
-                <h2 className="sh-card-title sh-mb-4">Viewing: {selectedTeam.name}</h2>
+                {editingTeamId === selectedTeam.id ? (
+                  <div className="sh-flex sh-items-center sh-gap-2 sh-mb-4">
+                    <input 
+                      type="text"
+                      className="sh-input"
+                      value={editTeamName}
+                      onChange={(e) => setEditTeamName(e.target.value)}
+                      style={{ maxWidth: '300px' }}
+                      autoFocus
+                    />
+                    <button 
+                      onClick={() => handleUpdateTeam(selectedTeam.id)}
+                      className="sh-button sh-button-primary"
+                      style={{ padding: '0.5rem', height: 'auto' }}
+                      title="Save"
+                    >
+                      <Check size={18} />
+                    </button>
+                    <button 
+                      onClick={() => setEditingTeamId(null)}
+                      className="sh-button sh-button-ghost"
+                      style={{ padding: '0.5rem', height: 'auto' }}
+                      title="Cancel"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="sh-flex-between sh-items-start sh-mb-4">
+                    <h2 className="sh-card-title">Viewing: {selectedTeam.name}</h2>
+                    <div className="sh-flex sh-gap-2">
+                      <button 
+                        onClick={() => { setEditingTeamId(selectedTeam.id); setEditTeamName(selectedTeam.name); }}
+                        className="sh-button sh-button-ghost"
+                        style={{ padding: '0.5rem', color: 'var(--foreground)', height: 'auto' }}
+                        title="Rename Project"
+                      >
+                        <Edit2 size={18} />
+                      </button>
+                      <button 
+                        onClick={() => handleDeleteTeam(selectedTeam.id)}
+                        className="sh-button sh-button-ghost"
+                        style={{ padding: '0.5rem', color: 'var(--destructive)', height: 'auto' }}
+                        title="Delete Project"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </div>
+                )}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                   {selectedTeamMembers.length === 0 ? (
                     <span className="sh-card-description">Empty team.</span>

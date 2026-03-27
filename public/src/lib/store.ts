@@ -193,6 +193,25 @@ export const createTeam = async (name: string) => {
   return team;
 };
 
+export const updateTeam = async (id: string, name: string) => {
+  await updateDoc(doc(db, 'teams', id), { name });
+};
+
+export const deleteTeam = async (id: string) => {
+  // Delete Team Document
+  await deleteDoc(doc(db, 'teams', id));
+
+  // Unlink members from this team
+  const usersSnap = await getDocs(query(collection(db, 'users'), where('teamId', '==', id)));
+  const updatePromises = usersSnap.docs.map(d => updateDoc(d.ref, { teamId: null }));
+  await Promise.all(updatePromises);
+
+  // Delete all chat messages in this team's room
+  const chatSnap = await getDocs(query(collection(db, 'chats'), where('roomId', '==', id)));
+  const chatDeletePromises = chatSnap.docs.map(d => deleteDoc(d.ref));
+  await Promise.all(chatDeletePromises);
+};
+
 export const subscribeToTeams = (callback: (teams: Team[]) => void) => {
   const q = query(collection(db, 'teams'), orderBy('createdAt', 'asc'));
   return onSnapshot(q, (snapshot) => {

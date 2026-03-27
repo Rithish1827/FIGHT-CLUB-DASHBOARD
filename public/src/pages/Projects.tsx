@@ -350,7 +350,7 @@ export const Projects: React.FC = () => {
                   )}
                 </div>
               </div>
-              <div style={{ flex: 1, position: 'relative' }}>
+              <div style={{ flex: 1, position: 'relative', minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                 <Chat 
                   roomId={selectedTeam.id} 
                   roomName={`Project: ${selectedTeam.name}`} 

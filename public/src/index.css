@@ -328,6 +328,34 @@ a:hover {
   align-items: start;
 }
 
+/* Projects Page Layout */
+.projects-page-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 4rem);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 1rem;
+}
+
+.projects-column-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  height: 100%;
+}
+
+.projects-column-chat {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 /* Layout - App Shell */
 .app-layout {
   display: flex;
@@ -542,6 +570,21 @@ a:hover {
     margin-bottom: 1rem;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+  }
+  .projects-page-container {
+    height: auto;
+    min-height: 100vh;
+  }
+  
+  .projects-column-left {
+    height: auto;
+    overflow-y: visible;
+  }
+
+  .projects-column-chat {
+    height: 80vh !important;
+    min-height: 600px;
+    margin-top: 1rem;
   }
 }
 

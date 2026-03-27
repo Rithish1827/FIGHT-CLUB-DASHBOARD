@@ -27,6 +27,7 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
   const [availableRooms, setAvailableRooms] = useState<{id: string, name: string}[]>([]);
   const [forwardTargetRoom, setForwardTargetRoom] = useState<string>('');
   const [isProcessingBatch, setIsProcessingBatch] = useState(false);
+  const [enlargedImage, setEnlargedImage] = useState<string | null>(null);
 
   useEffect(() => {
     const unsubscribe = subscribeToChat(roomId, (newMessages) => {
@@ -284,15 +285,20 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
                         {msg.image && (
                           <img 
                             src={msg.image} 
-                            alt="attachment" 
+                            alt="attachment"
+                            onClick={() => setEnlargedImage(msg.image!)}
                             style={{ 
                               maxWidth: '100%', 
                               borderRadius: '0.5rem', 
                               marginBottom: msg.text ? '0.5rem' : 0,
                               maxHeight: '300px',
                               objectFit: 'contain',
-                              backgroundColor: 'rgba(0,0,0,0.05)'
+                              backgroundColor: 'rgba(0,0,0,0.05)',
+                              cursor: 'zoom-in',
+                              transition: 'none',
+                              transform: 'none'
                             }} 
+                            onMouseEnter={(e) => { e.currentTarget.style.transform = 'none'; }}
                           />
                         )}
                         {msg.text && (
@@ -494,6 +500,42 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {enlargedImage && (
+        <div 
+          onClick={() => setEnlargedImage(null)}
+          style={{ 
+            position: 'fixed', 
+            inset: 0, 
+            backgroundColor: 'rgba(0,0,0,0.85)', 
+            zIndex: 9999, 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center',
+            padding: '2rem',
+            cursor: 'zoom-out'
+          }}
+        >
+          <img 
+            src={enlargedImage} 
+            alt="Enlarged attachment" 
+            style={{ 
+              maxWidth: '100%', 
+              maxHeight: '100%', 
+              objectFit: 'contain',
+              borderRadius: '0.5rem'
+            }} 
+            onClick={(e) => e.stopPropagation()}
+          />
+          <button 
+            onClick={(e) => { e.stopPropagation(); setEnlargedImage(null); }}
+            style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', background: 'rgba(0,0,0,0.5)', borderRadius: '50%', border: 'none', color: 'white', cursor: 'pointer', padding: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            title="Close"
+          >
+            <X size={24} />
+          </button>
         </div>
       )}
     </div>

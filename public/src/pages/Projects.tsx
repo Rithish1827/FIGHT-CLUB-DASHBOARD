@@ -151,15 +151,15 @@ export const Projects: React.FC = () => {
   }
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '1400px', margin: '0 auto', width: '100%' }}>
-      <div className="sh-mb-6">
+    <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 4rem)', width: '100%', maxWidth: 'none', margin: '0', padding: '0 1rem' }}>
+      <div className="sh-mb-4" style={{ flexShrink: 0 }}>
         <h1 style={{ fontSize: '1.875rem' }}>Project Teams</h1>
         <p className="sh-card-description" style={{ fontSize: '1rem' }}>Organize members into 3-4 person squads and monitor their communications.</p>
       </div>
 
-      <div className="sh-grid-1-2" style={{ gridTemplateColumns: 'minmax(300px, 1fr) 2.5fr' }}>
+      <div className="sh-grid-1-2" style={{ gridTemplateColumns: 'minmax(300px, 1fr) 2.5fr', flex: 1, minHeight: 0, alignItems: 'stretch' }}>
         {/* Left Column - Team Management */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', overflowY: 'auto', paddingRight: '0.5rem' }}>
           
           <div className="sh-card">
             <div className="sh-flex-between sh-items-center sh-mb-4">
@@ -276,7 +276,7 @@ export const Projects: React.FC = () => {
         </div>
 
         {/* Right Column - Team Detail / Chat */}
-        <div className="sh-card" style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '800px' }}>
+        <div className="sh-card" style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '100%' }}>
           {selectedTeam ? (
             <>
               <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border)', backgroundColor: 'var(--background)' }}>

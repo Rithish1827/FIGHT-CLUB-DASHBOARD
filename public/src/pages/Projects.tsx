@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../components/AuthProvider';
 import { subscribeToTeams, subscribeToMembers, createTeam, updateUserTeam, updateTeam, deleteTeam } from '../lib/store';
 import type { Team, User } from '../lib/store';
-import { Users, FolderPlus, UserPlus, X, Edit2, Trash2, Check } from 'lucide-react';
+import { Users, FolderPlus, UserPlus, X, Edit2, Trash2, Check, Maximize2, Minimize2 } from 'lucide-react';
 import { Chat } from './Chat';
 
 export const Projects: React.FC = () => {
@@ -15,6 +15,7 @@ export const Projects: React.FC = () => {
   const [isCreatingTeam, setIsCreatingTeam] = useState(false);
   const [editingTeamId, setEditingTeamId] = useState<string | null>(null);
   const [editTeamName, setEditTeamName] = useState('');
+  const [expandedTeamId, setExpandedTeamId] = useState<string | null>(null);
 
   useEffect(() => {
     const unsubTeams = subscribeToTeams((data) => {
@@ -156,7 +157,7 @@ export const Projects: React.FC = () => {
         <p className="sh-card-description" style={{ fontSize: '1rem' }}>Organize members into 3-4 person squads and monitor their communications.</p>
       </div>
 
-      <div className="sh-grid-1-2">
+      <div className="sh-grid-1-2" style={{ gridTemplateColumns: 'minmax(300px, 1fr) 2.5fr' }}>
         {/* Left Column - Team Management */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           
@@ -209,12 +210,31 @@ export const Projects: React.FC = () => {
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, marginRight: '1rem', fontSize: '1.125rem' }}>{t.name}</div>
-                        <div className="sh-badge" style={{ flexShrink: 0 }}>{teamCount} / 4</div>
+                        <div style={{ 
+                          fontWeight: 600, 
+                          whiteSpace: expandedTeamId === t.id ? 'normal' : 'nowrap', 
+                          overflow: 'hidden', 
+                          textOverflow: 'ellipsis', 
+                          flex: 1, 
+                          marginRight: '1rem', 
+                          fontSize: '1.0rem',
+                          lineHeight: '1.2'
+                        }}>{t.name}</div>
+                        <div style={{ display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
+                          <div className="sh-badge" style={{ flexShrink: 0, padding: '0.125rem 0.35rem', fontSize: '0.65rem' }}>{teamCount}/4</div>
+                          <button 
+                            onClick={(e) => { e.stopPropagation(); setExpandedTeamId(expandedTeamId === t.id ? null : t.id); }}
+                            className="sh-button sh-button-ghost"
+                            style={{ padding: '0.25rem', height: 'auto', color: 'var(--muted-foreground)' }}
+                            title={expandedTeamId === t.id ? "Minimize" : "Maximize view"}
+                          >
+                            {expandedTeamId === t.id ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                          </button>
+                        </div>
                       </div>
                       
-                      {teamCount > 0 && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                      {teamCount > 0 && expandedTeamId === t.id && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.5rem' }}>
                           {teamMembers.map(m => (
                             <span key={m.id} style={{ fontSize: '0.75rem', padding: '0.125rem 0.5rem', backgroundColor: selectedTeamId === t.id ? 'var(--primary)' : 'rgba(37,99,235,0.1)', color: selectedTeamId === t.id ? 'white' : 'var(--primary)', borderRadius: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100px' }}>
                               {m.name}

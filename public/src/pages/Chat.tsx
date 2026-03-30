@@ -170,17 +170,19 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
           </h1>
           {description && <p className="sh-card-description" style={{ fontSize: '0.875rem', marginTop: '0.25rem', display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{description}</p>}
         </div>
-        <button 
-          onClick={() => {
-            setIsSelectionMode(!isSelectionMode);
-            setSelectedMessageIds(new Set());
-          }}
-          className={`sh-button ${isSelectionMode ? 'sh-button-primary' : 'sh-button-outline'}`}
-          style={{ height: 'auto', padding: '0.5rem 1rem' }}
-        >
-          <CheckSquare size={16} style={{ marginRight: '0.5rem' }} />
-          {isSelectionMode ? 'Cancel Selection' : 'Select'}
-        </button>
+        {currentUser?.role === 'CAPTAIN' && (
+          <button 
+            onClick={() => {
+              setIsSelectionMode(!isSelectionMode);
+              setSelectedMessageIds(new Set());
+            }}
+            className={`sh-button ${isSelectionMode ? 'sh-button-primary' : 'sh-button-outline'}`}
+            style={{ height: 'auto', padding: '0.5rem 1rem' }}
+          >
+            <CheckSquare size={16} style={{ marginRight: '0.5rem' }} />
+            {isSelectionMode ? 'Cancel Selection' : 'Select'}
+          </button>
+        )}
       </div>
 
       <div className="sh-card" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: 0 }}>

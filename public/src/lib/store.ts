@@ -168,7 +168,11 @@ export const registerPushNotifications = async (userId: string) => {
 
     const permission = await Notification.requestPermission();
     if (permission === 'granted') {
-      const token = await getToken(messaging);
+      // You must paste your VAPID Key below
+      const token = await getToken(messaging, { 
+        vapidKey: 'BLsOieLAyt_lY0trRRCyQpl5zbtpZS7-8-wbEBjV7al4WCwQwmTKPb2bdrJ3_y97PUbre4w0NQ0KJpPfOBRYaYs' 
+      });
+      
       if (token) {
         await updateDoc(doc(db, 'users', userId), { fcmToken: token });
       }
@@ -445,6 +449,18 @@ export const sendChatMessage = async (
   }
   
   await addDoc(collection(db, 'chats'), payload);
+
+  // Trigger push notification asynchronously (free vercel backend)
+  fetch('/api/notify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      roomId,
+      senderId: userId,
+      senderName: userName,
+      messageText: text,
+    })
+  }).catch(err => console.warn('Push notification error:', err));
 };
 
 export const editChatMessage = async (messageId: string, newText: string) => {
@@ -507,5 +523,17 @@ export const forwardMessages = async (messageIds: string[], targetRoomId: string
     await addDoc(chatsRef, payload);
     // Add a tiny delay to ensure proper ordering in target room
     await new Promise(r => setTimeout(r, 10));
+
+    // Trigger push notification asynchronously
+    fetch('/api/notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        roomId: targetRoomId,
+        senderId: currentUser.id,
+        senderName: currentUser.name,
+        messageText: payload.text,
+      })
+    }).catch(err => console.warn('Push notification error:', err));
   }
 };

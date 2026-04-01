@@ -1,0 +1,25 @@
+importScripts('https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js');
+
+firebase.initializeApp({
+  apiKey: "AIzaSyBdE4-6zJic4mgMTbh8FhqcUjazwuSt3UA",
+  authDomain: "fight-club-dashboard.firebaseapp.com",
+  projectId: "fight-club-dashboard",
+  storageBucket: "fight-club-dashboard.firebasestorage.app",
+  messagingSenderId: "29282084590",
+  appId: "1:29282084590:web:111e36350f145117f7b5ff",
+  measurementId: "G-B4JVQ6V6DF"
+});
+
+const messaging = firebase.messaging();
+
+messaging.onBackgroundMessage((payload) => {
+  console.log('[firebase-messaging-sw.js] Received background message ', payload);
+  const notificationTitle = payload.notification?.title || payload.data?.title || 'New Message';
+  const notificationOptions = {
+    body: payload.notification?.body || payload.data?.body || '',
+    icon: '/logo.png'
+  };
+
+  self.registration.showNotification(notificationTitle, notificationOptions);
+});

@@ -20,6 +20,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Fetch custom user doc from Firestore
         const userDoc = await getCurrentUserRecord(firebaseUser.uid);
         setUser(userDoc);
+        if (userDoc) {
+          import('../lib/store').then(({ registerPushNotifications }) => {
+            registerPushNotifications(firebaseUser.uid);
+          });
+        }
       } else {
         setUser(null);
       }

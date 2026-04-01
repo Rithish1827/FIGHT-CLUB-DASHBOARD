@@ -7,26 +7,113 @@
  * See a full list of supported triggers at https://firebase.google.com/docs/functions
  */
 
-const {setGlobalOptions} = require("firebase-functions");
-const {onRequest} = require("firebase-functions/https");
+const { setGlobalOptions } = require("firebase-functions");
+const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
+const admin = require("firebase-admin");
 
-// For cost control, you can set the maximum number of containers that can be
-// running at the same time. This helps mitigate the impact of unexpected
-// traffic spikes by instead downgrading performance. This limit is a
-// per-function limit. You can override the limit for each function using the
-// `maxInstances` option in the function's options, e.g.
-// `onRequest({ maxInstances: 5 }, (req, res) => { ... })`.
-// NOTE: setGlobalOptions does not apply to functions using the v1 API. V1
-// functions should each use functions.runWith({ maxInstances: 10 }) instead.
-// In the v1 API, each function can only serve one request per container, so
-// this will be the maximum concurrent request count.
+admin.initializeApp();
+const db = admin.firestore();
+const messaging = admin.messaging();
+
 setGlobalOptions({ maxInstances: 10 });
 
-// Create and deploy your first functions
-// https://firebase.google.com/docs/functions/get-started
+exports.sendChatNotification = onDocumentCreated("chats/{chatId}", async (event) => {
+  const snapshot = event.data;
+  if (!snapshot) return;
 
-// exports.helloWorld = onRequest((request, response) => {
-//   logger.info("Hello logs!", {structuredData: true});
-//   response.send("Hello from Firebase!");
-// });
+  const chatData = snapshot.data();
+  const roomId = chatData.roomId;
+  const senderId = chatData.userId;
+  const senderName = chatData.userName || "Someone";
+  const messageText = chatData.text || "Sent a message";
+
+  logger.info(`New message in room ${roomId} by ${senderName}`);
+
+  let targetTokens = [];
+  let roomName = "Global Chat";
+
+  try {
+    // 1. Determine whom to notify based on roomId
+    let usersQuery;
+    
+    if (roomId === "global") {
+      // It's the common discord, everyone gets it
+      usersQuery = db.collection("users").get();
+    } else {
+      // It's a specific team discord, fetch team name first
+      const teamDoc = await db.collection("teams").doc(roomId).get();
+      if (teamDoc.exists) {
+        roomName = `Project: ${teamDoc.data().name}`;
+      } else {
+        roomName = "Project Discord";
+      }
+
+      // People who get team notifications:
+      // Members of the team OR Captains (captains observe all teams)
+      usersQuery = db.collection("users").get();
+    }
+
+    const usersSnap = await usersQuery;
+
+    usersSnap.forEach((doc) => {
+      const userData = doc.data();
+      // Skip the sender
+      if (userData.id === senderId) return;
+
+      // Filter logic if it's a team chat
+      if (roomId !== "global") {
+        if (userData.role !== "CAPTAIN" && userData.teamId !== roomId) {
+          return;
+        }
+      }
+
+      // Add to tokens list if fcmToken exists
+      if (userData.fcmToken) {
+        targetTokens.push(userData.fcmToken);
+      }
+    });
+
+    if (targetTokens.length === 0) {
+      logger.info("No tokens found to send notifications to.");
+      return;
+    }
+
+    const payload = {
+      notification: {
+        title: `${senderName} in ${roomName}`,
+        body: messageText,
+      },
+      tokens: targetTokens,
+    };
+
+    logger.info(`Sending ${targetTokens.length} notifications`);
+    const response = await messaging.sendEachForMulticast(payload);
+    
+    // Cleanup invalid tokens if any
+    const tokensToRemove = [];
+    response.responses.forEach((resp, idx) => {
+      if (!resp.success) {
+        const error = resp.error;
+        if (
+          error.code === "messaging/invalid-registration-token" ||
+          error.code === "messaging/registration-token-not-registered"
+        ) {
+          tokensToRemove.push(targetTokens[idx]);
+        }
+      }
+    });
+
+    if (tokensToRemove.length > 0) {
+      // To remove tokens, we have to find which user has them.
+      // Easiest is to query users by token, though inefficient if many.
+      // Better to just map them during token generation if we had one.
+      // For now, let's just ignore or do a basic cleanup if needed.
+      logger.info(`Clean up ${tokensToRemove.length} invalid tokens.`);
+    }
+
+    logger.info(`Successfully sent ${response.successCount} messages; Failed ${response.failureCount}.`);
+  } catch (error) {
+    logger.error("Error sending chat notification:", error);
+  }
+});

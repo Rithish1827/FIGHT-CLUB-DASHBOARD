@@ -40,6 +40,7 @@ export interface User {
   primarySkills?: string[];
   secondarySkills?: string[];
   teamId?: string | null;
+  fcmToken?: string | null;
 }
 
 export interface Team {
@@ -157,6 +158,24 @@ export const logout = () => {
 
 export const resetPassword = async (email: string) => {
   return sendPasswordResetEmail(auth, email);
+};
+
+export const registerPushNotifications = async (userId: string) => {
+  try {
+    const { getToken } = await import('firebase/messaging');
+    const { messaging } = await import('./firebase');
+    if (!messaging) return;
+
+    const permission = await Notification.requestPermission();
+    if (permission === 'granted') {
+      const token = await getToken(messaging);
+      if (token) {
+        await updateDoc(doc(db, 'users', userId), { fcmToken: token });
+      }
+    }
+  } catch (error) {
+    console.warn('Push notification registration failed or not supported:', error);
+  }
 };
 
 // ----------------------------------------------------------------------------

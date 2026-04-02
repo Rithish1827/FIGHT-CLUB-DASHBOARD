@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { Home, LogOut, CheckSquare, Users, MessageSquare, Folder } from 'lucide-react';
-import { logout, subscribeToChat, subscribeToMyTasks } from '../lib/store';
+import { logout, subscribeToChat, subscribeToMyTasks, getAvailableRoomsForUser } from '../lib/store';
 import { cn } from '../lib/utils';
 import { useAuth } from './AuthProvider';
 
@@ -41,9 +41,10 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       setUnreadCount(0);
       globalPrevCountRef.current = 0;
     }
-    if ((location.pathname === '/member/project' || location.pathname === '/captain/projects') && user.teamId) {
+    if ((location.pathname === '/member/project' && user.role === 'MEMBER') || 
+        (location.pathname === '/captain/projects' && user.role === 'CAPTAIN')) {
       const now = Date.now();
-      localStorage.setItem(`read_project_${user.teamId}_${user.id}`, now.toString());
+      localStorage.setItem(`read_project_${user.teamId}_${user.id}`, now.toString()); // Member fallback
       projectReadTimeRef.current = now;
       setProjectUnreadCount(0);
       projectPrevCountRef.current = 0;
@@ -80,35 +81,44 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       }
     });
 
-    let unsubProject = () => {};
-    if (user.role === 'MEMBER' && user.teamId) {
-       unsubProject = subscribeToChat(user.teamId, (messages) => {
-         const currentRead = projectReadTimeRef.current;
-         const unreadMsgs = messages.filter(m => m.createdAt > currentRead && m.userId !== user.id);
-         
-         if (window.location.pathname === '/member/project' || window.location.pathname === '/captain/projects') {
-           const now = Date.now();
-           localStorage.setItem(`read_project_${user.teamId}_${user.id}`, now.toString());
-           projectReadTimeRef.current = now;
-           setProjectUnreadCount(0);
-           projectPrevCountRef.current = 0;
-         } else {
-           const c = unreadMsgs.length;
-           if (c > projectPrevCountRef.current) {
-              alert(`You have ${c} unread message(s) in Project Discord!`);
-              if ('Notification' in window && window.Notification.permission === 'granted') {
-                new window.Notification(`Project Discord`, { body: `You have ${c} unread message(s)!`, icon: '/logo.png' });
-              }
-           }
-           setProjectUnreadCount(c);
-           projectPrevCountRef.current = c;
-         }
-       });
-    }
+    let unsubs: (() => void)[] = [];
+    let projectCountsRef: Record<string, number> = {};
+
+    getAvailableRoomsForUser(user).then(rooms => {
+      const projectRooms = rooms.filter(r => r.id !== 'global');
+      
+      projectRooms.forEach(room => {
+        const unsub = subscribeToChat(room.id, (messages) => {
+          let storedRead = parseInt(localStorage.getItem(`read_project_${room.id}_${user.id}`) || '0', 10);
+          
+          if ((window.location.pathname === '/member/project' && user.role === 'MEMBER') ||
+              (window.location.pathname === '/captain/projects' && user.role === 'CAPTAIN')) {
+            storedRead = Date.now();
+            localStorage.setItem(`read_project_${room.id}_${user.id}`, storedRead.toString());
+          }
+          
+          const unreadMsgs = messages.filter(m => m.createdAt > storedRead && m.userId !== user.id);
+          projectCountsRef[room.id] = unreadMsgs.length;
+
+          const total = Object.values(projectCountsRef).reduce((a, b) => a + b, 0);
+          
+          if (total > projectPrevCountRef.current) {
+             alert(`You have ${total} unread message(s) in Project Discord!`);
+             if ('Notification' in window && window.Notification.permission === 'granted') {
+               new window.Notification(`Project Discord`, { body: `You have ${total} unread message(s)!`, icon: '/logo.png' });
+             }
+          }
+          
+          setProjectUnreadCount(total);
+          projectPrevCountRef.current = total;
+        });
+        unsubs.push(unsub);
+      });
+    });
 
     return () => {
       unsubGlobal();
-      unsubProject();
+      unsubs.forEach(fn => fn());
     };
   }, [user]);
 

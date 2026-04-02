@@ -5,6 +5,7 @@ import type { AppTask, User } from '../lib/store';
 import { TaskCard } from '../components/TaskCard';
 import { useAuth } from '../components/AuthProvider';
 import { Trophy, CheckCircle, Clock, Users } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 export const MemberDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -65,9 +66,10 @@ export const MemberDashboard: React.FC = () => {
       if (currentUser) {
         await loadTasks(currentUser.id);
       }
+      toast.success('Proof submitted successfully.');
     } catch (e) {
       console.error(e);
-      alert('Failed to submit proof.');
+      toast.error('Failed to submit proof.');
     } finally {
       setUploadingTaskId(null);
     }

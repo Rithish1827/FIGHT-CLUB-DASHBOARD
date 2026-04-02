@@ -4,6 +4,7 @@ import type { User, AppTask } from '../lib/store';
 import { TaskCard } from '../components/TaskCard';
 import { ClipboardList, PlusCircle } from 'lucide-react';
 import { useAuth } from '../components/AuthProvider';
+import toast from 'react-hot-toast';
 
 export const CaptainTasks: React.FC = () => {
   const { user: currentUser } = useAuth();
@@ -55,22 +56,26 @@ export const CaptainTasks: React.FC = () => {
     setDescription('');
     setAssignedTo([]);
     setPointsValue(10);
+    toast.success('Tasks assigned successfully and notifications sent.');
     loadData(); 
   };
 
   const handleApproveTask = async (taskId: string, memberId: string, finalPoints: number) => {
     await approveTaskCompletion(taskId, memberId, finalPoints);
+    toast.success('Task approved successfully.');
     loadData();
   };
 
   const handleRejectTask = async (taskId: string) => {
     await rejectTaskCompletion(taskId);
+    toast.success('Task rejected.');
     loadData();
   };
 
   const handleDeleteTask = async (taskId: string) => {
     if (window.confirm('Are you sure you want to permanently delete this task?')) {
       await deleteTask(taskId);
+      toast.success('Task deleted.');
       loadData();
     }
   };

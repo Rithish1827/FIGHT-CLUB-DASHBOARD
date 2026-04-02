@@ -4,6 +4,7 @@ import type { AppTask } from '../lib/store';
 import { TaskCard } from '../components/TaskCard';
 import { useAuth } from '../components/AuthProvider';
 import { PlusCircle, Target } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 export const MemberActiveTasks: React.FC = () => {
   const { user: currentUser, loading } = useAuth();
@@ -78,9 +79,10 @@ export const MemberActiveTasks: React.FC = () => {
       setNewTaskProofType('text');
       
       await loadTasks(currentUser.id);
+      toast.success('Custom activity logged and notification sent.');
     } catch (err) {
       console.error('Failed to create task', err);
-      alert('Failed to log custom activity. Check console.');
+      toast.error('Failed to log custom activity.');
     } finally {
       setDataLoading(false);
     }
@@ -111,9 +113,10 @@ export const MemberActiveTasks: React.FC = () => {
       }
 
       await loadTasks(currentUser.id);
+      toast.success('Proof submitted successfully.');
     } catch (err) {
       console.error('Upload failed:', err);
-      alert('Upload failed. Check console.');
+      toast.error('Upload failed. Check console.');
     } finally {
       setUploadingFileId(null);
     }

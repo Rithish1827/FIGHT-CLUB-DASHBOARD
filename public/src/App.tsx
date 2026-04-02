@@ -52,12 +52,20 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
 
 import { AuthProvider } from './components/AuthProvider';
 import { StickFightBackground } from './components/StickFightBackground';
+import { Toaster } from 'react-hot-toast';
 
 function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
         <StickFightBackground />
+        <Toaster position="top-right" toastOptions={{
+          style: {
+            background: 'var(--card)',
+            color: 'var(--card-foreground)',
+            border: '1px solid var(--border)'
+          }
+        }} />
         <Router>
           <Routes>
             <Route path="/" element={<Navigate to="/auth" replace />} />

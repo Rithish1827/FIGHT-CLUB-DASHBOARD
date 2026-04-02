@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../components/AuthProvider';
 import { subscribeToChat, sendChatMessage, editChatMessage, deleteChatMessage, uploadProofImage, getAvailableRoomsForUser, forwardMessages } from '../lib/store';
 import type { ChatMessage } from '../lib/store';
@@ -161,12 +162,12 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
 
   if (!currentUser) return <div style={{ padding: '2rem' }}>Loading Auth...</div>;
 
-  return (
-    <div style={
-      isMaximized 
-        ? { position: 'fixed', inset: 0, zIndex: 9999, backgroundColor: 'var(--background)', display: 'flex', flexDirection: 'column', padding: '1rem', width: '100%', height: '100%', boxSizing: 'border-box' }
-        : { display: 'flex', flexDirection: 'column', height: '100%', padding: '1rem', margin: '0 0', width: '100%' }
-    }>
+  const containerStyle: React.CSSProperties = isMaximized 
+    ? { position: 'fixed', inset: 0, zIndex: 9999, backgroundColor: 'var(--background)', display: 'flex', flexDirection: 'column', padding: '1rem', width: '100%', height: '100%', boxSizing: 'border-box' }
+    : { display: 'flex', flexDirection: 'column', height: '100%', padding: '1rem', margin: '0 0', width: '100%' };
+
+  const chatContent = (
+    <div style={containerStyle}>
       <div className="sh-mb-4 sh-flex-between sh-items-center" style={{ gap: '1rem' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1 style={{ fontSize: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
@@ -600,4 +601,10 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
       )}
     </div>
   );
+
+  if (isMaximized) {
+    return createPortal(chatContent, document.body);
+  }
+
+  return chatContent;
 };

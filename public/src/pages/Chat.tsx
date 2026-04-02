@@ -201,52 +201,47 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
               const canDelete = isMe || currentUser.role === 'CAPTAIN';
 
               const messageDate = new Date(msg.createdAt);
-              let showDateDivider = false;
-              let dateString = '';
-
+              let showDateSeparator = false;
               if (index === 0) {
-                showDateDivider = true;
+                showDateSeparator = true;
               } else {
-                const prevMsg = messages[index - 1];
-                const prevDate = new Date(prevMsg.createdAt);
-                if (
-                  messageDate.getFullYear() !== prevDate.getFullYear() ||
-                  messageDate.getMonth() !== prevDate.getMonth() ||
-                  messageDate.getDate() !== prevDate.getDate()
-                ) {
-                  showDateDivider = true;
+                const prevDate = new Date(messages[index - 1].createdAt);
+                if (messageDate.toDateString() !== prevDate.toDateString()) {
+                  showDateSeparator = true;
                 }
               }
 
-              if (showDateDivider) {
+              let dateSeparatorLabel = "";
+              if (showDateSeparator) {
                 const today = new Date();
-                const yesterday = new Date();
-                yesterday.setDate(yesterday.getDate() - 1);
-
-                const isToday = messageDate.getDate() === today.getDate() && messageDate.getMonth() === today.getMonth() && messageDate.getFullYear() === today.getFullYear();
-                const isYesterday = messageDate.getDate() === yesterday.getDate() && messageDate.getMonth() === yesterday.getMonth() && messageDate.getFullYear() === yesterday.getFullYear();
-
-                if (isToday) {
-                  dateString = 'Today';
-                } else if (isYesterday) {
-                  dateString = 'Yesterday';
+                const yesterday = new Date(today);
+                yesterday.setDate(today.getDate() - 1);
+                
+                if (messageDate.toDateString() === today.toDateString()) {
+                  dateSeparatorLabel = "Today";
+                } else if (messageDate.toDateString() === yesterday.toDateString()) {
+                  dateSeparatorLabel = "Yesterday";
                 } else {
-                  dateString = messageDate.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+                  dateSeparatorLabel = messageDate.toLocaleDateString(undefined, {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  });
                 }
               }
 
               return (
-                <React.Fragment key={msg.id || index}>
-                  {showDateDivider && (
-                    <div style={{ display: 'flex', justifyContent: 'center', margin: '0.5rem 0' }}>
-                      <span style={{ backgroundColor: 'var(--card)', color: 'var(--muted-foreground)', padding: '0.25rem 0.75rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600, border: '1px solid var(--border)', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
-                        {dateString}
-                      </span>
+                <React.Fragment key={msg.id}>
+                  {showDateSeparator && (
+                    <div style={{ display: 'flex', justifyContent: 'center', margin: '1rem 0' }}>
+                      <div style={{ backgroundColor: 'var(--card)', padding: '0.25rem 0.75rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600, color: 'var(--muted-foreground)', border: '1px solid var(--border)', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                        {dateSeparatorLabel}
+                      </div>
                     </div>
                   )}
                   <div 
                     onMouseEnter={() => setHoveredMsgId(msg.id!)}
-                    onMouseLeave={() => setHoveredMsgId(null)}
+                  onMouseLeave={() => setHoveredMsgId(null)}
                   onClick={() => {
                     if (isSelectionMode && msg.id) {
                       const newSet = new Set(selectedMessageIds);

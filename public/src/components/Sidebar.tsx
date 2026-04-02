@@ -11,11 +11,44 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
   const { user } = useAuth();
   
   const [unreadCount, setUnreadCount] = useState(0);
+  const [projectUnreadCount, setProjectUnreadCount] = useState(0);
   const [unreadTasksCount, setUnreadTasksCount] = useState(0);
-  const lastMessageTimeRef = useRef<number>(Date.now());
-  const initialLoadRef = useRef(true);
+
+  const globalReadTimeRef = useRef(0);
+  const projectReadTimeRef = useRef(0);
+  const globalPrevCountRef = useRef(0);
+  const projectPrevCountRef = useRef(0);
+
   const knownTaskIdsRef = useRef<Set<string>>(new Set());
   const initialTaskLoadRef = useRef(true);
+
+  // Initialize read times from local storage on user change
+  useEffect(() => {
+    if (!user) return;
+    globalReadTimeRef.current = parseInt(localStorage.getItem(`read_global_${user.id}`) || '0', 10);
+    if (user.teamId) {
+        projectReadTimeRef.current = parseInt(localStorage.getItem(`read_project_${user.teamId}_${user.id}`) || '0', 10);
+    }
+  }, [user]);
+
+  // Update read times when route changes
+  useEffect(() => {
+    if (!user) return;
+    if (location.pathname === '/chat') {
+      const now = Date.now();
+      localStorage.setItem(`read_global_${user.id}`, now.toString());
+      globalReadTimeRef.current = now;
+      setUnreadCount(0);
+      globalPrevCountRef.current = 0;
+    }
+    if ((location.pathname === '/member/project' || location.pathname === '/captain/projects') && user.teamId) {
+      const now = Date.now();
+      localStorage.setItem(`read_project_${user.teamId}_${user.id}`, now.toString());
+      projectReadTimeRef.current = now;
+      setProjectUnreadCount(0);
+      projectPrevCountRef.current = 0;
+    }
+  }, [location.pathname, user]);
 
   useEffect(() => {
     if (!user) return;
@@ -24,42 +57,60 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       window.Notification.requestPermission();
     }
 
-    const unsubscribe = subscribeToChat('global', (messages) => {
-      if (initialLoadRef.current) {
-        if (messages.length > 0) {
-          lastMessageTimeRef.current = messages[messages.length - 1].createdAt;
-        }
-        initialLoadRef.current = false;
-        return;
-      }
-
-      if (messages.length === 0) return;
+    const unsubGlobal = subscribeToChat('global', (messages) => {
+      const currentRead = globalReadTimeRef.current;
+      const unreadMsgs = messages.filter(m => m.createdAt > currentRead && m.userId !== user.id);
       
-      const latestMsg = messages[messages.length - 1];
-      if (latestMsg.createdAt > lastMessageTimeRef.current) {
-        lastMessageTimeRef.current = latestMsg.createdAt;
-        
-        if (window.location.pathname !== '/chat' && latestMsg.userId !== user.id) {
-          setUnreadCount(prev => prev + 1);
-          
-          if ('Notification' in window && window.Notification.permission === 'granted') {
-            new window.Notification(`Team Discord: ${latestMsg.userName}`, {
-              body: latestMsg.text,
-              icon: '/logo.png'
-            });
-          }
+      if (window.location.pathname === '/chat') {
+        const now = Date.now();
+        localStorage.setItem(`read_global_${user.id}`, now.toString());
+        globalReadTimeRef.current = now;
+        setUnreadCount(0);
+        globalPrevCountRef.current = 0;
+      } else {
+        const c = unreadMsgs.length;
+        if (c > globalPrevCountRef.current) {
+           alert(`You have ${c} unread message(s) in Team Discord!`);
+           if ('Notification' in window && window.Notification.permission === 'granted') {
+             new window.Notification(`Team Discord`, { body: `You have ${c} unread message(s)!`, icon: '/logo.png' });
+           }
         }
+        setUnreadCount(c);
+        globalPrevCountRef.current = c;
       }
     });
 
-    return () => unsubscribe();
-  }, [user]);
-
-  useEffect(() => {
-    if (location.pathname === '/chat') {
-      setUnreadCount(0);
+    let unsubProject = () => {};
+    if (user.role === 'MEMBER' && user.teamId) {
+       unsubProject = subscribeToChat(user.teamId, (messages) => {
+         const currentRead = projectReadTimeRef.current;
+         const unreadMsgs = messages.filter(m => m.createdAt > currentRead && m.userId !== user.id);
+         
+         if (window.location.pathname === '/member/project' || window.location.pathname === '/captain/projects') {
+           const now = Date.now();
+           localStorage.setItem(`read_project_${user.teamId}_${user.id}`, now.toString());
+           projectReadTimeRef.current = now;
+           setProjectUnreadCount(0);
+           projectPrevCountRef.current = 0;
+         } else {
+           const c = unreadMsgs.length;
+           if (c > projectPrevCountRef.current) {
+              alert(`You have ${c} unread message(s) in Project Discord!`);
+              if ('Notification' in window && window.Notification.permission === 'granted') {
+                new window.Notification(`Project Discord`, { body: `You have ${c} unread message(s)!`, icon: '/logo.png' });
+              }
+           }
+           setProjectUnreadCount(c);
+           projectPrevCountRef.current = c;
+         }
+       });
     }
-  }, [location.pathname]);
+
+    return () => {
+      unsubGlobal();
+      unsubProject();
+    };
+  }, [user]);
 
   useEffect(() => {
     if (!user || user.role !== 'MEMBER') return;
@@ -197,6 +248,19 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
         >
           <Folder size={18} style={{ color: 'var(--muted-foreground)' }} /> 
           <span style={{ flex: 1, textAlign: 'left' }}>{user.role === 'CAPTAIN' ? 'Project Teams' : 'My Project'}</span>
+          {projectUnreadCount > 0 && (
+            <span style={{ 
+              backgroundColor: '#ef4444', 
+              color: 'white', 
+              fontSize: '0.7rem', 
+              fontWeight: 'bold', 
+              padding: '2px 6px', 
+              borderRadius: '999px',
+              marginLeft: 'auto'
+            }}>
+              {projectUnreadCount}
+            </span>
+          )}
         </NavLink>
 
         <div style={{ margin: '1rem 0 0.5rem', borderTop: '1px solid var(--border)' }} />

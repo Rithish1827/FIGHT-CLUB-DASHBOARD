@@ -544,8 +544,15 @@ a:hover {
     padding: 1rem;
   }
   
-  .sh-grid-3, .sh-grid-1-2 {
+  .sh-grid-3 {
     grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+  
+  .sh-grid-1-2 {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0;
     gap: 1rem !important;
   }
 
@@ -563,28 +570,34 @@ a:hover {
   /* Fix padding inside views */
   .app-content {
     padding: 1rem;
+    height: calc(100dvh - 4rem - env(safe-area-inset-top, 0px));
+    overflow-y: auto;
   }
   
   /* Handle absolute/relative positioning within columns */
   .sh-card {
     margin-bottom: 1rem;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
   }
+  
   .projects-page-container {
-    height: auto;
-    min-height: 100vh;
+    height: calc(100dvh - 4rem - env(safe-area-inset-top, 0px));
+    min-height: 0;
+    overflow: hidden;
   }
   
   .projects-column-left {
+    max-height: 35vh;
     height: auto;
-    overflow-y: visible;
+    overflow-y: auto;
+    flex-shrink: 0;
   }
 
   .projects-column-chat {
-    height: 80vh !important;
-    min-height: 600px;
-    margin-top: 1rem;
+    height: auto !important;
+    min-height: 0;
+    flex: 1;
+    margin-top: 0.5rem;
+    overflow: hidden;
   }
 }
 

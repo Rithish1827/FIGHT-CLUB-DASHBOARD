@@ -429,6 +429,28 @@ export const completeProfile = async (
   await signOut(auth);
 };
 
+export const registerForegroundNotificationListener = async () => {
+  try {
+    const { onMessage } = await import('firebase/messaging');
+    const { messaging } = await import('./firebase');
+    if (!messaging) return;
+
+    onMessage(messaging, (payload) => {
+      import('react-hot-toast').then(({ default: toast }) => {
+        const title = payload.notification?.title || 'New Message';
+        const body = payload.notification?.body || '';
+        toast(`${title}\n${body}`, { 
+          duration: 4000, 
+          position: 'top-right',
+          icon: '💬',
+        });
+      });
+    });
+  } catch(e) {
+    console.warn("Foreground notifications fail", e);
+  }
+};
+
 // ----------------------------------------------------------------------------
 // Chat
 // ----------------------------------------------------------------------------

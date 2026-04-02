@@ -21,8 +21,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const userDoc = await getCurrentUserRecord(firebaseUser.uid);
         setUser(userDoc);
         if (userDoc) {
-          import('../lib/store').then(({ registerPushNotifications }) => {
+          import('../lib/store').then(({ registerPushNotifications, registerForegroundNotificationListener }) => {
             registerPushNotifications(firebaseUser.uid);
+            registerForegroundNotificationListener();
           });
         }
       } else {

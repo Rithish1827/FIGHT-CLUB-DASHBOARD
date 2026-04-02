@@ -308,6 +308,9 @@ a:hover {
 .sh-items-center {
   align-items: center;
 }
+.sh-flex-wrap {
+  flex-wrap: wrap;
+}
 .sh-gap-2 { gap: 0.5rem; }
 .sh-gap-4 { gap: 1rem; }
 .sh-mb-4 { margin-bottom: 1rem; }

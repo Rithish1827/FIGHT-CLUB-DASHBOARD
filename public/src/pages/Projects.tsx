@@ -109,9 +109,9 @@ export const Projects: React.FC = () => {
              Dedicated team workspace. Coordinate your assignments and tasks here.
            </p>
            
-           <div style={{ padding: '0.75rem 1rem', display: 'flex', alignItems: 'center', gap: '1rem', backgroundColor: 'var(--background)', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
+           <div style={{ padding: '0.75rem 1rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem', backgroundColor: 'var(--background)', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
              <strong style={{ fontSize: '0.875rem', color: 'var(--foreground)', whiteSpace: 'nowrap' }}>Assigned Team Members:</strong>
-             <div className="sh-flex sh-gap-1 sh-flex-wrap" style={{ flex: 1 }}>
+             <div className="sh-flex sh-gap-1 sh-flex-wrap" style={{ flex: 1, minWidth: '150px' }}>
                {myTeamMembers.length === 0 ? (
                  <span style={{ color: 'var(--muted-foreground)', fontSize: '0.75rem' }}>No other members found.</span>
                ) : (

@@ -279,6 +279,50 @@ export const addTask = async (taskData: Omit<AppTask, 'id' | 'createdAt' | 'stat
   };
 
   await setDoc(newTaskRef, task);
+
+  // Email Notifications Integration via API
+  try {
+    const assignedToUserDoc = await getDoc(doc(db, 'users', taskData.assignedTo));
+    const assignedByUserDoc = await getDoc(doc(db, 'users', taskData.assignedBy));
+    
+    if (assignedToUserDoc.exists() && assignedByUserDoc.exists()) {
+      const assignee = assignedToUserDoc.data() as User;
+      const assigner = assignedByUserDoc.data() as User;
+
+      if (assignee.id !== assigner.id) {
+        // Captain assigned a task to a member - notify the member (assignee)
+        if (assignee.email) {
+          fetch('/api/email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to: assignee.email,
+              subject: `New Task Assigned: ${task.title}`,
+              html: `<p>Hello ${assignee.name},</p><p>You have been assigned a new task: <b>${task.title}</b></p><p><b>Description:</b> ${task.description || ''}</p><p><b>Points:</b> ${task.pointsValue}</p><p><i>Assigned by: ${assigner.name}</i></p>`
+            })
+          }).catch(err => console.warn('Email notification error:', err));
+        }
+      } else {
+        // Member created a custom log activity (self-assigned) - notify the Captains
+        const captainsSnap = await getDocs(query(collection(db, 'users'), where('role', '==', 'CAPTAIN')));
+        const captainEmails = captainsSnap.docs.map(d => (d.data() as User).email).filter(Boolean);
+        
+        if (captainEmails.length > 0) {
+          fetch('/api/email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to: captainEmails,
+              subject: `Custom Activity Requested by ${assignee.name}`,
+              html: `<p>Hello Captain,</p><p><b>${assignee.name}</b> has logged a custom activity requesting ${task.pointsValue} points.</p><p><b>Activity/Task:</b> ${task.title}</p><p><b>Description:</b> ${task.description || ''}</p><p>Please review and approve this activity from your dashboard.</p>`
+            })
+          }).catch(err => console.warn('Email notification error:', err));
+        }
+      }
+    }
+  } catch (error) {
+    console.error("Error creating email notification:", error);
+  }
 };
 
 export const getAllTasks = async (): Promise<AppTask[]> => {

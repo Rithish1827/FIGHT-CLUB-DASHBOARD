@@ -36,19 +36,20 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
   useEffect(() => {
     if (!user) return;
     if (location.pathname === '/chat') {
-      const now = Date.now();
-      localStorage.setItem(`read_global_${user.id}`, now.toString());
-      globalReadTimeRef.current = now;
       setUnreadCount(0);
       globalPrevCountRef.current = 0;
+      localStorage.setItem(`read_global_${user.id}`, Date.now().toString());
     }
-    if ((location.pathname === '/member/project' && user.role === 'MEMBER') || 
-        (location.pathname === '/captain/projects' && user.role === 'CAPTAIN')) {
-      const now = Date.now();
-      localStorage.setItem(`read_project_${user.teamId}_${user.id}`, now.toString()); // Member fallback
-      projectReadTimeRef.current = now;
+    if (location.pathname === '/member/project' && user.role === 'MEMBER') {
       setProjectUnreadCount(0);
       projectPrevCountRef.current = 0;
+      if (user.teamId) {
+        localStorage.setItem(`read_project_${user.teamId}_${user.id}`, Date.now().toString());
+      }
+    }
+    if (location.pathname === '/member/active' || location.pathname === '/captain/tasks') {
+      setUnreadTasksCount(0);
+      localStorage.setItem(`read_tasks_${user.id}`, Date.now().toString());
     }
   }, [location.pathname, user]);
 
@@ -56,30 +57,29 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
     if (!user) return;
     
     if ('Notification' in window && window.Notification.permission === 'default') {
-      window.Notification.requestPermission();
+      try {
+        window.Notification.requestPermission().catch(() => {});
+      } catch (e) {
+        console.warn("Notification request disabled", e);
+      }
     }
 
     const unsubGlobal = subscribeToChat('global', (messages) => {
-      const currentRead = globalReadTimeRef.current;
+      const currentRead = parseInt(localStorage.getItem(`read_global_${user.id}`) || '0', 10);
       const unreadMsgs = messages.filter(m => m.createdAt > currentRead && m.userId !== user.id);
       
-      if (window.location.pathname === '/chat') {
-        const now = Date.now();
-        localStorage.setItem(`read_global_${user.id}`, now.toString());
-        globalReadTimeRef.current = now;
-        setUnreadCount(0);
-        globalPrevCountRef.current = 0;
-      } else {
-        const c = unreadMsgs.length;
-        if (c > globalPrevCountRef.current) {
-           toast(`You have ${c} unread message(s) in Team Discord!`, { icon: '💬' });
-           if ('Notification' in window && window.Notification.permission === 'granted') {
-             new window.Notification(`Team Discord`, { body: `You have ${c} unread message(s)!`, icon: '/logo.png' });
-           }
-        }
-        setUnreadCount(c);
-        globalPrevCountRef.current = c;
+      const c = unreadMsgs.length;
+      if (c > globalPrevCountRef.current) {
+         toast(`You have ${c - globalPrevCountRef.current} new message(s) in Team Discord!`, { icon: '💬' });
+         if ('Notification' in window && window.Notification.permission === 'granted') {
+           new window.Notification(`Team Discord`, { body: `You have ${c - globalPrevCountRef.current} new message(s)!`, icon: '/logo.png' });
+         }
       }
+      
+      if (window.location.pathname !== '/chat') {
+        setUnreadCount(c);
+      }
+      globalPrevCountRef.current = c;
     });
 
     let unsubs: (() => void)[] = [];
@@ -92,25 +92,21 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
         const unsub = subscribeToChat(room.id, (messages) => {
           let storedRead = parseInt(localStorage.getItem(`read_project_${room.id}_${user.id}`) || '0', 10);
           
-          if ((window.location.pathname === '/member/project' && user.role === 'MEMBER') ||
-              (window.location.pathname === '/captain/projects' && user.role === 'CAPTAIN')) {
-            storedRead = Date.now();
-            localStorage.setItem(`read_project_${room.id}_${user.id}`, storedRead.toString());
-          }
-          
           const unreadMsgs = messages.filter(m => m.createdAt > storedRead && m.userId !== user.id);
           projectCountsRef[room.id] = unreadMsgs.length;
 
           const total = Object.values(projectCountsRef).reduce((a, b) => a + b, 0);
           
           if (total > projectPrevCountRef.current) {
-             toast(`You have ${total} unread message(s) in Project Discord!`, { icon: '💬' });
+             toast(`You have ${total - projectPrevCountRef.current} new message(s) in Project Discord!`, { icon: '💬' });
              if ('Notification' in window && window.Notification.permission === 'granted') {
-               new window.Notification(`Project Discord`, { body: `You have ${total} unread message(s)!`, icon: '/logo.png' });
+               new window.Notification(`Project Discord`, { body: `You have ${total - projectPrevCountRef.current} new message(s)!`, icon: '/logo.png' });
              }
           }
           
-          setProjectUnreadCount(total);
+          if (window.location.pathname !== '/member/project') {
+            setProjectUnreadCount(total);
+          }
           projectPrevCountRef.current = total;
         });
         unsubs.push(unsub);
@@ -128,41 +124,33 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
 
     const unsubscribe = subscribeToMyTasks(user.id, (tasks) => {
       const pendingTasks = tasks.filter(t => t.status === 'PENDING');
+      const storedRead = parseInt(localStorage.getItem(`read_tasks_${user.id}`) || '0', 10);
+      const unreadTasks = pendingTasks.filter(t => t.createdAt > storedRead);
       
-      if (initialTaskLoadRef.current) {
-        pendingTasks.forEach(t => knownTaskIdsRef.current.add(t.id));
-        initialTaskLoadRef.current = false;
-        return;
-      }
-
       let newTasksCount = 0;
       pendingTasks.forEach(t => {
         if (!knownTaskIdsRef.current.has(t.id)) {
           knownTaskIdsRef.current.add(t.id);
-          newTasksCount++;
-          
-          if ('Notification' in window && window.Notification.permission === 'granted') {
-            new window.Notification(`New Task Assigned!`, {
-              body: `You have been assigned: ${t.title}`,
-              icon: '/logo.png'
-            });
-          }
+          if (!initialTaskLoadRef.current) newTasksCount++;
         }
       });
       
-      if (window.location.pathname !== '/member/active' && newTasksCount > 0) {
-        setUnreadTasksCount(prev => prev + newTasksCount);
+      if (newTasksCount > 0) {
+        toast(`New Task Assigned!`, { icon: '📋' });
+        if ('Notification' in window && window.Notification.permission === 'granted') {
+          new window.Notification(`New Task Assigned!`, { body: `You have new assignments.`, icon: '/logo.png' });
+        }
+      }
+
+      initialTaskLoadRef.current = false;
+      
+      if (window.location.pathname !== '/member/active' && window.location.pathname !== '/captain/tasks') {
+        setUnreadTasksCount(unreadTasks.length);
       }
     });
 
     return () => unsubscribe();
   }, [user]);
-
-  useEffect(() => {
-    if (location.pathname === '/member/active') {
-      setUnreadTasksCount(0);
-    }
-  }, [location.pathname]);
   
   const handleLogout = async () => {
     await logout();

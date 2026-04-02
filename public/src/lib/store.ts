@@ -166,15 +166,25 @@ export const registerPushNotifications = async (userId: string) => {
     const { messaging } = await import('./firebase');
     if (!messaging) return;
 
-    const permission = await Notification.requestPermission();
-    if (permission === 'granted') {
-      // You must paste your VAPID Key below
-      const token = await getToken(messaging, { 
-        vapidKey: 'BLsOieLAyt_lY0trRRCyQpl5zbtpZS7-8-wbEBjV7al4WCwQwmTKPb2bdrJ3_y97PUbre4w0NQ0KJpPfOBRYaYs' 
-      });
+    if ('serviceWorker' in navigator && 'Notification' in window) {
+      if (Notification.permission === 'default') {
+        try {
+           await Notification.requestPermission();
+        } catch(e) {
+           console.warn('Silent permission request failed', e);
+        }
+      }
       
-      if (token) {
-        await updateDoc(doc(db, 'users', userId), { fcmToken: token });
+      if (Notification.permission === 'granted') {
+        const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+        const token = await getToken(messaging, { 
+          vapidKey: 'BLsOieLAyt_lY0trRRCyQpl5zbtpZS7-8-wbEBjV7al4WCwQwmTKPb2bdrJ3_y97PUbre4w0NQ0KJpPfOBRYaYs',
+          serviceWorkerRegistration: registration
+        });
+        
+        if (token) {
+          await updateDoc(doc(db, 'users', userId), { fcmToken: token });
+        }
       }
     }
   } catch (error) {

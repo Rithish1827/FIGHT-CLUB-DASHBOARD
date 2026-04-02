@@ -43,6 +43,14 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  useEffect(() => {
+    if (!currentUser || messages.length === 0) return;
+    const latestMsgTime = Math.max(...messages.map(m => m.createdAt));
+    const readTime = Math.max(Date.now(), latestMsgTime + 1);
+    const key = roomId === 'global' ? `read_global_${currentUser.id}` : `read_project_${roomId}_${currentUser.id}`;
+    localStorage.setItem(key, readTime.toString());
+  }, [messages, currentUser, roomId]);
+
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if ((!inputText.trim() && !imageFile) || !currentUser) return;

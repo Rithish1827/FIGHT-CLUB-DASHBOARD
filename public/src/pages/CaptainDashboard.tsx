@@ -5,6 +5,7 @@ import type { User, AppTask } from '../lib/store';
 import { Users, Check, X, UserCheck, BarChart3, Target, Activity, CheckCircle, Clock } from 'lucide-react';
 import { useAuth } from '../components/AuthProvider';
 import { TaskCard } from '../components/TaskCard';
+import toast from 'react-hot-toast';
 
 export const CaptainDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -77,8 +78,7 @@ export const CaptainDashboard: React.FC = () => {
       await approveTaskCompletion(taskId, memberId, points);
       loadData();
     } catch (e) {
-      console.error("Failed to approve task", e);
-      alert("Failed to approve task.");
+      toast.error("Failed to approve task.");
     }
   };
 
@@ -87,8 +87,7 @@ export const CaptainDashboard: React.FC = () => {
       await rejectTaskCompletion(taskId);
       loadData();
     } catch (e) {
-      console.error("Failed to reject task", e);
-      alert("Failed to reject task.");
+      toast.error("Failed to reject task.");
     }
   };
 

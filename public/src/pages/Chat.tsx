@@ -4,6 +4,7 @@ import { useAuth } from '../components/AuthProvider';
 import { subscribeToChat, sendChatMessage, editChatMessage, deleteChatMessage, uploadProofImage, getAvailableRoomsForUser, forwardMessages } from '../lib/store';
 import type { ChatMessage } from '../lib/store';
 import { Send, MessageSquare, Edit2, Reply, X, Trash2, Image as ImageIcon, CheckSquare, Maximize2, Minimize2 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { cn } from '../lib/utils';
 
 export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: string }> = ({ 
@@ -104,21 +105,19 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
 
   const handleBulkDelete = async () => {
     if (!currentUser) return;
-    const toDelete = Array.from(selectedMessageIds).filter(id => {
-      const msg = messages.find(m => m.id === id);
-      return msg && (msg.userId === currentUser.id || currentUser.role === 'CAPTAIN');
-    });
-
-    if (toDelete.length === 0) {
-      alert("You don't have permission to delete the selected messages.");
+    const selectedMsgDocs = messages.filter(m => selectedMessageIds.has(m.id!));
+    const canDeleteAll = selectedMsgDocs.every(msg => msg.userId === currentUser.id) || currentUser.role === 'CAPTAIN';
+    
+    if (!canDeleteAll) {
+      toast.error("You don't have permission to delete the selected messages.");
       return;
     }
 
-    if (window.confirm(`Are you sure you want to delete ${toDelete.length} messages?`)) {
+    if (window.confirm(`Are you sure you want to delete ${selectedMsgDocs.length} messages?`)) {
       setIsProcessingBatch(true);
       try {
-        for (const id of toDelete) {
-          await deleteChatMessage(id);
+        for (const doc of selectedMsgDocs) {
+          await deleteChatMessage(doc.id!);
         }
         setSelectedMessageIds(new Set());
         setIsSelectionMode(false);

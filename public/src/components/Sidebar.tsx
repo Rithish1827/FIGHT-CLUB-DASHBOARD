@@ -4,6 +4,7 @@ import { Home, LogOut, CheckSquare, Users, MessageSquare, Folder } from 'lucide-
 import { logout, subscribeToChat, subscribeToMyTasks, getAvailableRoomsForUser } from '../lib/store';
 import { cn } from '../lib/utils';
 import { useAuth } from './AuthProvider';
+import toast from 'react-hot-toast';
 
 export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
@@ -71,7 +72,7 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       } else {
         const c = unreadMsgs.length;
         if (c > globalPrevCountRef.current) {
-           alert(`You have ${c} unread message(s) in Team Discord!`);
+           toast(`You have ${c} unread message(s) in Team Discord!`, { icon: '💬' });
            if ('Notification' in window && window.Notification.permission === 'granted') {
              new window.Notification(`Team Discord`, { body: `You have ${c} unread message(s)!`, icon: '/logo.png' });
            }
@@ -103,7 +104,7 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
           const total = Object.values(projectCountsRef).reduce((a, b) => a + b, 0);
           
           if (total > projectPrevCountRef.current) {
-             alert(`You have ${total} unread message(s) in Project Discord!`);
+             toast(`You have ${total} unread message(s) in Project Discord!`, { icon: '💬' });
              if ('Notification' in window && window.Notification.permission === 'granted') {
                new window.Notification(`Project Discord`, { body: `You have ${total} unread message(s)!`, icon: '/logo.png' });
              }

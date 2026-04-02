@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../components/AuthProvider';
 import { subscribeToChat, sendChatMessage, editChatMessage, deleteChatMessage, uploadProofImage, getAvailableRoomsForUser, forwardMessages } from '../lib/store';
 import type { ChatMessage } from '../lib/store';
-import { Send, MessageSquare, Edit2, Reply, X, Trash2, Image as ImageIcon, CheckSquare } from 'lucide-react';
+import { Send, MessageSquare, Edit2, Reply, X, Trash2, Image as ImageIcon, CheckSquare, Maximize2, Minimize2 } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: string }> = ({ 
@@ -28,6 +28,7 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
   const [forwardTargetRoom, setForwardTargetRoom] = useState<string>('');
   const [isProcessingBatch, setIsProcessingBatch] = useState(false);
   const [enlargedImage, setEnlargedImage] = useState<string | null>(null);
+  const [isMaximized, setIsMaximized] = useState(false);
 
   useEffect(() => {
     const unsubscribe = subscribeToChat(roomId, (newMessages) => {
@@ -161,7 +162,11 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
   if (!currentUser) return <div style={{ padding: '2rem' }}>Loading Auth...</div>;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '1rem', margin: '0 0', width: '100%' }}>
+    <div style={
+      isMaximized 
+        ? { position: 'fixed', inset: 0, zIndex: 9999, backgroundColor: 'var(--background)', display: 'flex', flexDirection: 'column', padding: '1rem', width: '100%', height: '100%', boxSizing: 'border-box' }
+        : { display: 'flex', flexDirection: 'column', height: '100%', padding: '1rem', margin: '0 0', width: '100%' }
+    }>
       <div className="sh-mb-4 sh-flex-between sh-items-center" style={{ gap: '1rem' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1 style={{ fontSize: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
@@ -170,19 +175,29 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
           </h1>
           {description && <p className="sh-card-description" style={{ fontSize: '0.875rem', marginTop: '0.25rem', display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{description}</p>}
         </div>
-        {currentUser?.role === 'CAPTAIN' && (
+        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          {currentUser?.role === 'CAPTAIN' && (
+            <button 
+              onClick={() => {
+                setIsSelectionMode(!isSelectionMode);
+                setSelectedMessageIds(new Set());
+              }}
+              className={`sh-button ${isSelectionMode ? 'sh-button-primary' : 'sh-button-outline'}`}
+              style={{ height: 'auto', padding: '0.5rem 1rem' }}
+            >
+              <CheckSquare size={16} style={{ marginRight: '0.5rem' }} />
+              {isSelectionMode ? 'Cancel Selection' : 'Select'}
+            </button>
+          )}
           <button 
-            onClick={() => {
-              setIsSelectionMode(!isSelectionMode);
-              setSelectedMessageIds(new Set());
-            }}
-            className={`sh-button ${isSelectionMode ? 'sh-button-primary' : 'sh-button-outline'}`}
-            style={{ height: 'auto', padding: '0.5rem 1rem' }}
+            onClick={() => setIsMaximized(!isMaximized)}
+            className="sh-button sh-button-ghost"
+            style={{ padding: '0.5rem', height: 'auto' }}
+            title={isMaximized ? "Minimize Chat" : "Maximize Chat"}
           >
-            <CheckSquare size={16} style={{ marginRight: '0.5rem' }} />
-            {isSelectionMode ? 'Cancel Selection' : 'Select'}
+            {isMaximized ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
           </button>
-        )}
+        </div>
       </div>
 
       <div className="sh-card" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: 0 }}>

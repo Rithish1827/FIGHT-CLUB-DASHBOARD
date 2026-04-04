@@ -6,6 +6,24 @@ import { cn } from '../lib/utils';
 import { useAuth } from './AuthProvider';
 import toast from 'react-hot-toast';
 
+const showBrowserNotification = async (title: string, options: NotificationOptions) => {
+  if (!('Notification' in window) || window.Notification.permission !== 'granted') return;
+  try {
+    new window.Notification(title, options);
+  } catch (e) {
+    if ('serviceWorker' in navigator) {
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        if (registration) {
+          await registration.showNotification(title, options);
+        }
+      } catch (swError) {
+        console.error('Service Worker Notification failed:', swError);
+      }
+    }
+  }
+};
+
 export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -71,9 +89,7 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       const c = unreadMsgs.length;
       if (c > globalPrevCountRef.current) {
          toast(`You have ${c - globalPrevCountRef.current} new message(s) in Team Discord!`, { icon: '💬' });
-         if ('Notification' in window && window.Notification.permission === 'granted') {
-           new window.Notification(`Team Discord`, { body: `You have ${c - globalPrevCountRef.current} new message(s)!`, icon: '/logo.png' });
-         }
+         showBrowserNotification(`Team Discord`, { body: `You have ${c - globalPrevCountRef.current} new message(s)!`, icon: '/logo.png' });
       }
       
       if (window.location.pathname !== '/chat') {
@@ -99,9 +115,7 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
           
           if (total > projectPrevCountRef.current) {
              toast(`You have ${total - projectPrevCountRef.current} new message(s) in Project Discord!`, { icon: '💬' });
-             if ('Notification' in window && window.Notification.permission === 'granted') {
-               new window.Notification(`Project Discord`, { body: `You have ${total - projectPrevCountRef.current} new message(s)!`, icon: '/logo.png' });
-             }
+             showBrowserNotification(`Project Discord`, { body: `You have ${total - projectPrevCountRef.current} new message(s)!`, icon: '/logo.png' });
           }
           
           if (window.location.pathname !== '/member/project') {
@@ -137,9 +151,7 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       
       if (newTasksCount > 0) {
         toast(`New Task Assigned!`, { icon: '📋' });
-        if ('Notification' in window && window.Notification.permission === 'granted') {
-          new window.Notification(`New Task Assigned!`, { body: `You have new assignments.`, icon: '/logo.png' });
-        }
+        showBrowserNotification(`New Task Assigned!`, { body: `You have new assignments.`, icon: '/logo.png' });
       }
 
       initialTaskLoadRef.current = false;

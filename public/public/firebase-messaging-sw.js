@@ -15,9 +15,15 @@ const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
   console.log('[firebase-messaging-sw.js] Received background message ', payload);
-  const notificationTitle = payload.notification?.title || payload.data?.title || 'New Message';
+  
+  // If payload contains notification, FCM handles display automatically.
+  if (payload.notification) {
+    return;
+  }
+
+  const notificationTitle = payload.data?.title || 'New Message';
   const notificationOptions = {
-    body: payload.notification?.body || payload.data?.body || '',
+    body: payload.data?.body || '',
     icon: '/logo.png',
     data: {
       url: payload.data?.url || '/'
@@ -30,7 +36,9 @@ messaging.onBackgroundMessage((payload) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
 
-  const urlToOpen = event.notification.data?.url || '/';
+  // FCM SDK nests background message data inside FCM_MSG
+  const customData = event.notification.data?.FCM_MSG?.data || event.notification.data || {};
+  const urlToOpen = customData.url || '/';
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {

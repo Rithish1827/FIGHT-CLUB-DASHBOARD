@@ -84,6 +84,24 @@ exports.sendChatNotification = onDocumentCreated("chats/{chatId}", async (event)
         title: `${senderName} in ${roomName}`,
         body: messageText,
       },
+      data: {
+        url: "/chat",
+        roomId: roomId
+      },
+      android: {
+        priority: "high",
+        notification: {
+          sound: "default",
+          defaultSound: true,
+          defaultVibrateTimings: true,
+          defaultLightSettings: true,
+        }
+      },
+      webpush: {
+        headers: {
+          Urgency: "high",
+        }
+      },
       tokens: targetTokens,
     };
 

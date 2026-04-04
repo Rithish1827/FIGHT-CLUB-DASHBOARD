@@ -68,10 +68,16 @@ export default async function handler(req, res) {
       return res.status(200).json({ message: 'No tokens found to send notifications to.' });
     }
 
+    let sentCount = 0;
+    let failedCount = 0;
+
+    const notificationTitle = `${senderName || 'Someone'} in ${roomName}`;
+    const notificationBody = messageText || 'Sent a message';
+
     const basePayload = {
       notification: {
-        title: `${senderName || 'Someone'} in ${roomName}`,
-        body: messageText || 'Sent a message',
+        title: notificationTitle,
+        body: notificationBody,
       },
       android: {
         priority: 'high',
@@ -82,9 +88,6 @@ export default async function handler(req, res) {
       }
     };
 
-    let sentCount = 0;
-    let failedCount = 0;
-
     if (captainTokens.length > 0) {
       const url = roomId === 'global' ? '/chat' : '/captain/projects';
       const payload = {
@@ -93,7 +96,12 @@ export default async function handler(req, res) {
         webpush: {
           headers: { Urgency: 'high' },
           fcmOptions: { link: url },
-          notification: { icon: '/logo.png', requireInteraction: true }
+          notification: { 
+            title: notificationTitle,
+            body: notificationBody,
+            icon: '/logo.png', 
+            requireInteraction: true 
+          }
         },
         tokens: captainTokens
       };
@@ -110,7 +118,12 @@ export default async function handler(req, res) {
         webpush: {
           headers: { Urgency: 'high' },
           fcmOptions: { link: url },
-          notification: { icon: '/logo.png', requireInteraction: true }
+          notification: { 
+            title: notificationTitle,
+            body: notificationBody,
+            icon: '/logo.png', 
+            requireInteraction: true 
+          }
         },
         tokens: memberTokens
       };

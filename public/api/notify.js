@@ -71,6 +71,22 @@ export default async function handler(req, res) {
         title: `${senderName || 'Someone'} in ${roomName}`,
         body: messageText || 'Sent a message',
       },
+      android: {
+        priority: 'high',
+        notification: {
+          icon: '/logo.png',
+          sound: 'default'
+        }
+      },
+      webpush: {
+        headers: {
+          Urgency: 'high'
+        },
+        notification: {
+          icon: '/logo.png',
+          requireInteraction: true
+        }
+      },
       tokens: targetTokens,
     };
 

@@ -29,7 +29,8 @@ export default async function handler(req, res) {
     }
 
     const db = admin.firestore();
-    let targetTokens = [];
+    let captainTokens = [];
+    let memberTokens = [];
     let roomName = 'Global Chat';
     let usersQuery;
 
@@ -58,15 +59,16 @@ export default async function handler(req, res) {
       }
 
       if (userData.fcmToken) {
-        targetTokens.push(userData.fcmToken);
+        if (userData.role === 'CAPTAIN') captainTokens.push(userData.fcmToken);
+        else memberTokens.push(userData.fcmToken);
       }
     });
 
-    if (targetTokens.length === 0) {
+    if (captainTokens.length === 0 && memberTokens.length === 0) {
       return res.status(200).json({ message: 'No tokens found to send notifications to.' });
     }
 
-    const payload = {
+    const basePayload = {
       notification: {
         title: `${senderName || 'Someone'} in ${roomName}`,
         body: messageText || 'Sent a message',
@@ -77,25 +79,50 @@ export default async function handler(req, res) {
           icon: '/logo.png',
           sound: 'default'
         }
-      },
-      webpush: {
-        headers: {
-          Urgency: 'high'
-        },
-        notification: {
-          icon: '/logo.png',
-          requireInteraction: true
-        }
-      },
-      tokens: targetTokens,
+      }
     };
 
-    const response = await admin.messaging().sendEachForMulticast(payload);
-    
+    let sentCount = 0;
+    let failedCount = 0;
+
+    if (captainTokens.length > 0) {
+      const url = roomId === 'global' ? '/chat' : '/captain/projects';
+      const payload = {
+        ...basePayload,
+        data: { url },
+        webpush: {
+          headers: { Urgency: 'high' },
+          fcmOptions: { link: url },
+          notification: { icon: '/logo.png', requireInteraction: true }
+        },
+        tokens: captainTokens
+      };
+      const response = await admin.messaging().sendEachForMulticast(payload);
+      sentCount += response.successCount;
+      failedCount += response.failureCount;
+    }
+
+    if (memberTokens.length > 0) {
+      const url = roomId === 'global' ? '/chat' : '/member/project';
+      const payload = {
+        ...basePayload,
+        data: { url },
+        webpush: {
+          headers: { Urgency: 'high' },
+          fcmOptions: { link: url },
+          notification: { icon: '/logo.png', requireInteraction: true }
+        },
+        tokens: memberTokens
+      };
+      const response = await admin.messaging().sendEachForMulticast(payload);
+      sentCount += response.successCount;
+      failedCount += response.failureCount;
+    }
+
     res.status(200).json({ 
       success: true, 
-      sent: response.successCount, 
-      failed: response.failureCount 
+      sent: sentCount, 
+      failed: failedCount 
     });
   } catch (error) {
     console.error('Error sending push notification:', error);

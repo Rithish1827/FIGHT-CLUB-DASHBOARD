@@ -72,7 +72,13 @@ export const Auth: React.FC = () => {
         }
         
         await registerUser(email, password, name, role, primarySkills, secondarySkills, initialActivityPoints, initialRewardPoints);
-        setSignupSuccess(true);
+        
+        if (role === 'CAPTAIN') {
+          // Force a full page reload to ensure AuthProvider fetches the newly created user row
+          window.location.href = '/captain/dashboard';
+        } else {
+          setSignupSuccess(true);
+        }
       }
     } catch (err: any) {
       console.error(err);

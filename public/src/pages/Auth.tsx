@@ -86,18 +86,11 @@ export const Auth: React.FC = () => {
     setErrorMsg('');
     setLoading(true);
     try {
-      const user = await loginWithGoogle();
-      if (user) {
-        if (user.approvalStatus === 'PENDING_SKILLS') {
-          // Stay here to show profile completion
-          return;
-        }
-        navigate(user.role === 'CAPTAIN' ? '/captain' : '/member');
-      }
+      await loginWithGoogle();
+      // Page will redirect
     } catch (err: any) {
       console.error(err);
       setErrorMsg(err.message || 'Google Auth failed.');
-    } finally {
       setLoading(false);
     }
   };

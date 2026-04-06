@@ -171,7 +171,7 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
 
   const containerStyle: React.CSSProperties = isMaximized 
     ? { position: 'fixed', inset: 0, zIndex: 9999, backgroundColor: 'var(--background)', display: 'flex', flexDirection: 'column', padding: '1rem', width: '100%', height: '100%', boxSizing: 'border-box' }
-    : { display: 'flex', flexDirection: 'column', height: '100%', padding: '1rem', margin: '0 0', width: '100%' };
+    : { display: 'flex', flexDirection: 'column', flex: 1, height: '100%', minHeight: 0, padding: '1rem', margin: '0 0', width: '100%' };
 
   const chatContent = (
     <div style={containerStyle}>

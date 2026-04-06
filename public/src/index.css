@@ -342,6 +342,17 @@ a:hover {
   padding: 0 1rem;
 }
 
+/* Chat Page Layout */
+.chat-page-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
 .projects-column-left {
   display: flex;
   flex-direction: column;
@@ -592,7 +603,7 @@ a:hover {
     margin-bottom: 1rem;
   }
   
-  .projects-page-container {
+  .projects-page-container, .chat-page-container {
     height: calc(100dvh - 4rem - env(safe-area-inset-top, 0px));
     min-height: 0;
     overflow: hidden;

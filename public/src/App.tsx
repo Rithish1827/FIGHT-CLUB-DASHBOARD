@@ -109,7 +109,9 @@ function App() {
             } />
             <Route path="/chat" element={
               <AppLayout>
-                <Chat />
+                <div className="chat-page-container">
+                  <Chat />
+                </div>
               </AppLayout>
             } />
 

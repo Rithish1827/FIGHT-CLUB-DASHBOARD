@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { auth, getCurrentUserRecord } from '../lib/store';
-import { onAuthStateChanged } from 'firebase/auth';
+import { supabase } from '../lib/supabase';
+import { getCurrentUserRecord } from '../lib/store';
 import type { User } from '../lib/store';
 
 interface AuthContextType {
@@ -15,29 +15,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        // Fetch custom user doc from Firestore
-        const userDoc = await getCurrentUserRecord(firebaseUser.uid);
+    // Check initial session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        getCurrentUserRecord(session.user.id).then((userDoc) => {
+          setUser(userDoc);
+          setLoading(false);
+        });
+      } else {
+        setUser(null);
+        setLoading(false);
+      }
+    });
+
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.user) {
+        const userDoc = await getCurrentUserRecord(session.user.id);
         setUser(userDoc);
-        if (userDoc) {
-          import('../lib/store').then(({ registerPushNotifications, registerForegroundNotificationListener }) => {
-            registerPushNotifications(firebaseUser.uid);
-            registerForegroundNotificationListener();
-          });
-        }
       } else {
         setUser(null);
       }
       setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => subscription.unsubscribe();
   }, []);
 
   return (
     <AuthContext.Provider value={{ user, loading }}>
-      {children}
+        {children}
     </AuthContext.Provider>
   );
 };

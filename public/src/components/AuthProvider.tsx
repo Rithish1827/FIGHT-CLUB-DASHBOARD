@@ -20,23 +20,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (session?.user) {
         getCurrentUserRecord(session.user.id).then((userDoc) => {
           setUser(userDoc);
+        }).catch((err) => {
+          console.error("Failed to fetch user:", err);
+          setUser(null);
+        }).finally(() => {
           setLoading(false);
         });
       } else {
         setUser(null);
         setLoading(false);
       }
+    }).catch((err) => {
+      console.error("Failed to get session:", err);
+      setUser(null);
+      setLoading(false);
     });
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session?.user) {
-        const userDoc = await getCurrentUserRecord(session.user.id);
-        setUser(userDoc);
-      } else {
+      try {
+        if (session?.user) {
+          const userDoc = await getCurrentUserRecord(session.user.id);
+          setUser(userDoc);
+        } else {
+          setUser(null);
+        }
+      } catch (err) {
+        console.error("Auth state change error:", err);
         setUser(null);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     });
 
     return () => subscription.unsubscribe();

@@ -7,7 +7,7 @@ import type { Role } from '../lib/store';
 import { useAuth } from '../components/AuthProvider';
 
 export const Auth: React.FC = () => {
-  const { user: currentUser, loading: authLoading } = useAuth();
+  const { user: currentUser, loading: authLoading, setUser } = useAuth();
   const [isLoginView, setIsLoginView] = useState(true);
   
   // Shared Auth State
@@ -52,6 +52,7 @@ export const Auth: React.FC = () => {
              setLoading(false);
              return;
           }
+          setUser(user);
           navigate(user.role === 'CAPTAIN' ? '/captain' : '/member');
         }
       } else {

@@ -19,53 +19,53 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let mounted = true;
 
     // Check initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
+    const initializeAuth = async () => {
+      try {
+        const { data: { session }, error } = await supabase.auth.getSession();
+        
+        if (error || !session?.user) {
+          if (mounted) {
+            setUser(null);
+            setLoading(false);
+          }
+          return;
+        }
+
         const cachedUser = localStorage.getItem(`fc_user_${session.user.id}`);
         if (cachedUser) {
           try {
             const parsedUser = JSON.parse(cachedUser);
             if (mounted) {
               setUser(parsedUser);
-              setLoading(false); // Optimistically stop loading!
+              setLoading(false); // Instantly show UI if cached!
             }
           } catch (e) {
             console.error(e);
           }
         }
 
-        getCurrentUserRecord(session.user.id).then((userDoc) => {
-          if (mounted) {
-            setUser(userDoc);
-            if (userDoc) {
-              localStorage.setItem(`fc_user_${session.user.id}`, JSON.stringify(userDoc));
-            } else {
-              localStorage.removeItem(`fc_user_${session.user.id}`);
-            }
-          }
-        }).catch((err) => {
-          console.error("Failed to fetch user:", err);
-          if (mounted && !cachedUser) setUser(null);
-        }).finally(() => {
-          if (mounted) setLoading(false);
-        });
-      } else {
+        const userDoc = await getCurrentUserRecord(session.user.id);
         if (mounted) {
-          setUser(null);
-          setLoading(false);
+          setUser(userDoc);
+          if (userDoc) {
+            localStorage.setItem(`fc_user_${session.user.id}`, JSON.stringify(userDoc));
+          } else {
+            localStorage.removeItem(`fc_user_${session.user.id}`);
+          }
         }
+      } catch (err) {
+        console.error("Failed to get session:", err);
+        if (mounted) setUser(null);
+      } finally {
+        if (mounted) setLoading(false);
       }
-    }).catch((err) => {
-      console.error("Failed to get session:", err);
-      if (mounted) {
-        setUser(null);
-        setLoading(false);
-      }
-    });
+    };
+
+    initializeAuth();
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'INITIAL_SESSION') return; // Handled by getSession above
+      if (event === 'INITIAL_SESSION') return;
       
       try {
         if (session?.user) {
@@ -85,6 +85,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.error("Auth state change error:", err);
         if (mounted) setUser(null);
       } finally {
+        // Only force loading to false if we are actually tracking a state change that was blocking UI
         if (mounted) setLoading(false);
       }
     });

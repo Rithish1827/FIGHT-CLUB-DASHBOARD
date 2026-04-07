@@ -74,8 +74,8 @@ export const Auth: React.FC = () => {
         await registerUser(email, password, name, role, primarySkills, secondarySkills, initialActivityPoints, initialRewardPoints);
         
         if (role === 'CAPTAIN') {
-          // Force a full page reload to ensure AuthProvider fetches the newly created user row
-          window.location.href = '/captain/dashboard';
+          // Instead of forcing a reload, just navigate and let onAuthStateChange do its job
+          navigate('/captain/dashboard', { replace: true });
         } else {
           setSignupSuccess(true);
         }

@@ -155,9 +155,16 @@ export const registerForegroundNotificationListener = async () => {
 // Data Fetching & Mutations
 // ----------------------------------------------------------------------------
 
-export const getCurrentUserRecord = async (uid: string): Promise<User | null> => {
-  const { data, error } = await supabase.from('users').select('*').eq('id', uid).single();
-  if (error || !data) return null;
+export const getCurrentUserRecord = async (uid: string, retries = 2): Promise<User | null> => {
+  const { data, error } = await supabase.from('users').select('*').eq('id', uid).maybeSingle();
+  if (error) return null;
+  if (!data) {
+    if (retries > 0) {
+      await new Promise(r => setTimeout(r, 500));
+      return getCurrentUserRecord(uid, retries - 1);
+    }
+    return null;
+  }
   return mapUserToCamel(data);
 };
 

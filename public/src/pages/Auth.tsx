@@ -32,14 +32,9 @@ export const Auth: React.FC = () => {
   useEffect(() => {
     if (!authLoading && currentUser) {
       if (currentUser.approvalStatus === 'APPROVED') {
-        setLoading(false);
         navigate(currentUser.role === 'CAPTAIN' ? '/captain' : '/member');
       } else if (currentUser.approvalStatus === 'PENDING') {
-        setErrorMsg('Account pending approval from a Captain.');
-         logout();
-         setLoading(false);
-      } else if (currentUser.approvalStatus === 'PENDING_SKILLS') {
-        setLoading(false);
+        // Just let it return if pending!
       }
     }
   }, [currentUser, authLoading, navigate]);
@@ -51,8 +46,14 @@ export const Auth: React.FC = () => {
     
     try {
       if (isLoginView) {
-        await loginUser(email, password);
-        // Do NOT navigate or set loading false here! Let the useEffect handle it once currentUser propagates.
+        const user = await loginUser(email, password);
+        if (user) {
+          if (user.approvalStatus === 'PENDING_SKILLS') {
+             setLoading(false);
+             return;
+          }
+          navigate(user.role === 'CAPTAIN' ? '/captain' : '/member');
+        }
       } else {
         let primarySkills: string[] = [];
         let secondarySkills: string[] = [];
@@ -81,7 +82,8 @@ export const Auth: React.FC = () => {
     } catch (err: any) {
       console.error(err);
       setErrorMsg(err.message || 'Authentication failed.');
-      setLoading(false); // Only unset loading if there is an error, otherwise let useEffect handle it.
+    } finally {
+      setLoading(false);
     }
   };
 

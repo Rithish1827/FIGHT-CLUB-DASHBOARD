@@ -112,9 +112,21 @@ export const registerUser = async (
 };
 
 export const loginUser = async (email: string, password: string) => {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
-  // We don't fetch userDoc here anymore to save time! AuthProvider will pick it up and set it.
+
+  const userDoc = await getCurrentUserRecord(data.user.id);
+  if (!userDoc) throw new Error('User record not found in database.');
+
+  if (userDoc.approvalStatus === 'PENDING') {
+    await logout();
+    throw new Error('Account pending approval from a Captain.');
+  }
+
+  // Pre-seed the cache for instant next loads!
+  localStorage.setItem(`fc_user_${data.user.id}`, JSON.stringify(userDoc));
+
+  return userDoc;
 };
 
 export const loginWithGoogle = async () => {

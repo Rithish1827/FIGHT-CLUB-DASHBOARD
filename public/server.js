@@ -10,19 +10,21 @@ const app = express();
 app.use(express.json());
 
 // Initialize Firebase Admin securely from environment variables
-if (!admin.apps.length) {
+if (!admin.apps.length && process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_PRIVATE_KEY && process.env.FIREBASE_CLIENT_EMAIL) {
   try {
     admin.initializeApp({
       credential: admin.credential.cert({
         projectId: process.env.FIREBASE_PROJECT_ID,
         clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
         // Ensure newlines are properly parsed from the environment variable
-        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+        privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
       }),
     });
   } catch (error) {
     console.error('Firebase admin initialization error', error);
   }
+} else if (!admin.apps.length) {
+  console.warn('Firebase Admin credentials missing. Push notifications will be disabled.');
 }
 
 // API endpoint for sending push notifications
@@ -34,37 +36,40 @@ app.post('/api/notify', async (req, res) => {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
-    const db = admin.firestore();
+    const { createClient } = await import('@supabase/supabase-js');
+    const supabaseUrl = process.env.VITE_SUPABASE_URL || 'https://zmpgajpudwlgqrawcwcm.supabase.co';
+    const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InptcGdhanB1ZHdsZ3FyYXdjd2NtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0NDc5ODksImV4cCI6MjA5MTAyMzk4OX0.wODqc_-2C7LMKbHsf1GV0JgetfJqgZe-Y7StGpe7c2Y';
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
     const targetTokens = [];
     let roomName = 'Global Chat';
-    let usersQuery;
+    let users = [];
 
     if (roomId === 'global') {
-      usersQuery = db.collection('users').get();
+      const { data } = await supabase.from('users').select('*');
+      users = data || [];
     } else {
-      const teamDoc = await db.collection('teams').doc(roomId).get();
-      if (teamDoc.exists) {
-        roomName = `Project: ${teamDoc.data().name}`;
+      const { data: teamDoc } = await supabase.from('teams').select('*').eq('id', roomId).single();
+      if (teamDoc) {
+        roomName = `Project: ${teamDoc.name}`;
       } else {
         roomName = 'Project Discord';
       }
-      usersQuery = db.collection('users').get();
+      const { data } = await supabase.from('users').select('*');
+      users = data || [];
     }
 
-    const usersSnap = await usersQuery;
-
-    usersSnap.forEach((doc) => {
-      const userData = doc.data();
+    users.forEach((userData) => {
       if (userData.id === senderId) return;
 
       if (roomId !== 'global') {
-        if (userData.role !== 'CAPTAIN' && userData.teamId !== roomId) {
+        if (userData.role !== 'CAPTAIN' && userData.team_id !== roomId) {
           return;
         }
       }
 
-      if (userData.fcmToken) {
-        targetTokens.push(userData.fcmToken);
+      if (userData.fcm_token) {
+        targetTokens.push(userData.fcm_token);
       }
     });
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
-import { loginUser, registerUser, loginWithGoogle, completeProfile, resetPassword } from '../lib/store';
+import { loginUser, registerUser, loginWithGoogle, completeProfile, resetPassword, logout } from '../lib/store';
 import type { Role } from '../lib/store';
 
 import { useAuth } from '../components/AuthProvider';
@@ -32,10 +32,14 @@ export const Auth: React.FC = () => {
   useEffect(() => {
     if (!authLoading && currentUser) {
       if (currentUser.approvalStatus === 'APPROVED') {
+        setLoading(false);
         navigate(currentUser.role === 'CAPTAIN' ? '/captain' : '/member');
       } else if (currentUser.approvalStatus === 'PENDING') {
-        // Stay on auth page to show "Pending" message if they just signed up,
-        // but if they try to visit /auth while already PENDING, we should probably keep them here.
+        setErrorMsg('Account pending approval from a Captain.');
+         logout();
+         setLoading(false);
+      } else if (currentUser.approvalStatus === 'PENDING_SKILLS') {
+        setLoading(false);
       }
     }
   }, [currentUser, authLoading, navigate]);
@@ -47,14 +51,8 @@ export const Auth: React.FC = () => {
     
     try {
       if (isLoginView) {
-        const user = await loginUser(email, password);
-        if (user) {
-          if (user.approvalStatus === 'PENDING_SKILLS') {
-             // User exists but hasn't finished skills (e.g. Google user who closed tab)
-             return;
-          }
-          navigate(user.role === 'CAPTAIN' ? '/captain' : '/member');
-        }
+        await loginUser(email, password);
+        // Do NOT navigate or set loading false here! Let the useEffect handle it once currentUser propagates.
       } else {
         let primarySkills: string[] = [];
         let secondarySkills: string[] = [];
@@ -83,8 +81,7 @@ export const Auth: React.FC = () => {
     } catch (err: any) {
       console.error(err);
       setErrorMsg(err.message || 'Authentication failed.');
-    } finally {
-      setLoading(false);
+      setLoading(false); // Only unset loading if there is an error, otherwise let useEffect handle it.
     }
   };
 

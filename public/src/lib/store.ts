@@ -112,26 +112,14 @@ export const registerUser = async (
 };
 
 export const loginUser = async (email: string, password: string) => {
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
-
-  const userDoc = await getCurrentUserRecord(data.user.id);
-  if (!userDoc) throw new Error('User record not found in database.');
-
-  if (userDoc.approvalStatus === 'PENDING') {
-    await logout();
-    throw new Error('Account pending approval from a Captain.');
-  }
-
-  return userDoc;
+  // We don't fetch userDoc here anymore to save time! AuthProvider will pick it up and set it.
 };
 
 export const loginWithGoogle = async () => {
   const { error } = await supabase.auth.signInWithOAuth({ provider: 'google' });
   if (error) throw error;
-  // Supabase OAuth redirects, handling user logic in AuthProvider/redirect page is required.
-  // Assuming this trigger handles it, it might not immediately return user like Firebase popup.
-  throw new Error("Supabase OAuth uses redirects by default, handle within your AuthProvider.");
 };
 
 export const logout = () => {

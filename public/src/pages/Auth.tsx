@@ -145,7 +145,6 @@ export const Auth: React.FC = () => {
 
   const isPendingSkills = currentUser?.approvalStatus === 'PENDING_SKILLS';
 
-  // Removed the "Loading session..." screen completely as requested
 
   return (
     <div className="auth-page">

@@ -145,16 +145,7 @@ export const Auth: React.FC = () => {
 
   const isPendingSkills = currentUser?.approvalStatus === 'PENDING_SKILLS';
 
-  if (authLoading) {
-    return (
-      <div className="auth-page sh-flex-center">
-        <div style={{ padding: '2rem', textAlign: 'center' }}>
-          <img src="/logo.png" alt="Fight Club Logo" style={{ width: '60px', height: '60px', objectFit: 'contain', marginBottom: '1rem', animation: 'pulse 2s infinite' }} />
-          <h2 style={{ color: 'var(--foreground)' }}>Loading session...</h2>
-        </div>
-      </div>
-    );
-  }
+  // Removed the "Loading session..." screen completely as requested
 
   return (
     <div className="auth-page">

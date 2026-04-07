@@ -1,18 +1,20 @@
 import admin from 'firebase-admin';
 
-if (!admin.apps.length) {
+if (!admin.apps.length && process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_PRIVATE_KEY && process.env.FIREBASE_CLIENT_EMAIL) {
   try {
     admin.initializeApp({
       credential: admin.credential.cert({
         projectId: process.env.FIREBASE_PROJECT_ID,
         clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
         // Replace literal \n characters from env vars to actual newlines
-        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+        privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
       }),
     });
   } catch (error) {
     console.error('Firebase admin initialization error', error);
   }
+} else if (!admin.apps.length) {
+  console.warn('Firebase Admin credentials missing. Push notifications will be disabled.');
 }
 
 export default async function handler(req, res) {

@@ -71,18 +71,27 @@ export const Auth: React.FC = () => {
           }
         }
         
-        await registerUser(email, password, name, role, primarySkills, secondarySkills, initialActivityPoints, initialRewardPoints);
+        const newUser = await registerUser(
+          email, 
+          password, 
+          name, 
+          role, 
+          primarySkills, 
+          secondarySkills, 
+          initialActivityPoints, 
+          initialRewardPoints
+        );
         
         if (role === 'CAPTAIN') {
-          // Instead of forcing a reload, just navigate and let onAuthStateChange do its job
+          setUser(newUser); // Pre-emptively set user context
           navigate('/captain/dashboard', { replace: true });
         } else {
           setSignupSuccess(true);
         }
       }
     } catch (err: any) {
-      console.error(err);
-      setErrorMsg(err.message || 'Authentication failed.');
+      console.error("Auth error:", err);
+      setErrorMsg(err?.message || 'Authentication failed.');
     } finally {
       setLoading(false);
     }

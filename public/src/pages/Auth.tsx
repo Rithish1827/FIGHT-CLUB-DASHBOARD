@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
-import { loginUser, registerUser, loginWithGoogle, completeProfile, resetPassword, logout } from '../lib/store';
+import { loginUser, registerUser, loginWithGoogle, completeProfile, resetPassword } from '../lib/store';
 import type { Role } from '../lib/store';
 
 import { useAuth } from '../components/AuthProvider';

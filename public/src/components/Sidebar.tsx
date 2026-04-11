@@ -27,7 +27,7 @@ const showBrowserNotification = async (title: string, options: NotificationOptio
 export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
   
   const [unreadCount, setUnreadCount] = useState(0);
   const [projectUnreadCount, setProjectUnreadCount] = useState(0);
@@ -164,8 +164,15 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
     return () => unsubscribe();
   }, [user]);
   
+
   const handleLogout = async () => {
-    await logout();
+    try {
+      await logout();
+    } catch (e) {
+      console.error('Logout error', e);
+    }
+    // Force clear the session from the context to prevent weird redirects
+    setUser(null);
     navigate('/auth');
   };
 

@@ -84,6 +84,9 @@ export const registerUser = async (
   initialActivityPoints: number = 0,
   initialRewardPoints: number = 0
 ) => {
+  // Ensure any stuck previous session is forced out
+  await supabase.auth.signOut();
+
   const { data: { user }, error: authError } = await supabase.auth.signUp({
     email,
     password,
@@ -112,6 +115,9 @@ export const registerUser = async (
 };
 
 export const loginUser = async (email: string, password: string) => {
+  // Ensure any stuck previous session is forced out
+  await supabase.auth.signOut();
+
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
 
@@ -130,11 +136,20 @@ export const loginUser = async (email: string, password: string) => {
 };
 
 export const loginWithGoogle = async () => {
+  // Ensure any stuck previous session is forced out
+  await supabase.auth.signOut();
+
   const { error } = await supabase.auth.signInWithOAuth({ provider: 'google' });
   if (error) throw error;
 };
 
-export const logout = () => {
+export const logout = async () => {
+  // Clear any cached user data to prevent ghost sessions and UI stuckness
+  Object.keys(localStorage).forEach(key => {
+    if (key.startsWith('fc_user_') || key.startsWith('read_')) {
+      localStorage.removeItem(key);
+    }
+  });
   return supabase.auth.signOut();
 };
 

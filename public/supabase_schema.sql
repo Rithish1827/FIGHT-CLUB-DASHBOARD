@@ -99,6 +99,19 @@ FOR UPDATE TO authenticated
 USING (auth.uid() = id)
 WITH CHECK (auth.uid() = id);
 
+CREATE POLICY "users_update_captain" ON users
+FOR UPDATE TO authenticated
+USING ( 
+  EXISTS (
+    SELECT 1 FROM users WHERE id = auth.uid() AND role = 'CAPTAIN'
+  )
+)
+WITH CHECK ( 
+  EXISTS (
+    SELECT 1 FROM users WHERE id = auth.uid() AND role = 'CAPTAIN'
+  )
+);
+
 CREATE POLICY "tasks_read" ON tasks
 FOR SELECT TO authenticated
 USING (true);

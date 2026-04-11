@@ -100,7 +100,7 @@ export const registerUser = async (
     points: 0,
     activity_points: initialActivityPoints,
     reward_points: initialRewardPoints,
-    approval_status: role === 'CAPTAIN' ? 'APPROVED' : 'PENDING',
+    approval_status: 'APPROVED',
     primary_skills: primarySkills || [],
     secondary_skills: secondarySkills || []
   };
@@ -119,8 +119,9 @@ export const loginUser = async (email: string, password: string) => {
   if (!userDoc) throw new Error('User record not found in database.');
 
   if (userDoc.approvalStatus === 'PENDING') {
-    await logout();
-    throw new Error('Account pending approval from a Captain.');
+    // Auto-approve users who were stuck in pending state so they can login
+    await supabase.from('users').update({ approval_status: 'APPROVED' }).eq('id', data.user.id);
+    userDoc.approvalStatus = 'APPROVED';
   }
 
   // Pre-seed the cache for instant next loads!
@@ -394,10 +395,10 @@ export const completeProfile = async (
     secondary_skills: secondarySkills,
     activity_points: initialActivityPoints,
     reward_points: initialRewardPoints,
-    approval_status: 'PENDING'
+    approval_status: 'APPROVED'
   }).eq('id', userId);
 
-  await logout();
+  // We no longer logout since they don't have to wait for Captain approval
 };
 
 // ----------------------------------------------------------------------------

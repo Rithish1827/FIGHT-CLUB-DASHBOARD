@@ -86,7 +86,8 @@ export const Auth: React.FC = () => {
           setUser(newUser); // Pre-emptively set user context
           navigate('/captain/dashboard', { replace: true });
         } else {
-          setSignupSuccess(true);
+          setUser(newUser); // Pre-emptively set user context
+          navigate('/member/dashboard', { replace: true });
         }
       }
     } catch (err: any) {
@@ -125,8 +126,10 @@ export const Auth: React.FC = () => {
       }
 
       await completeProfile(currentUser.id, primarySkills, secondarySkills, initialActivityPoints, initialRewardPoints);
-      setSignupSuccess(true); 
-      // signupSuccess being true will show the "Pending" message
+      
+      const updatedUser = { ...currentUser, approvalStatus: 'APPROVED' as const, primarySkills, secondarySkills };
+      setUser(updatedUser);
+      navigate(updatedUser.role === 'CAPTAIN' ? '/captain/dashboard' : '/member/dashboard', { replace: true });
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to complete profile.');
     } finally {

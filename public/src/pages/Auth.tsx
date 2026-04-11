@@ -86,8 +86,8 @@ export const Auth: React.FC = () => {
           setUser(newUser); // Pre-emptively set user context
           navigate('/captain/dashboard', { replace: true });
         } else {
-          setUser(newUser); // Pre-emptively set user context
-          navigate('/member/dashboard', { replace: true });
+          await logout();
+          setSignupSuccess(true);
         }
       }
     } catch (err: any) {

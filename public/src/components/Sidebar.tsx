@@ -83,6 +83,12 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
     }
 
     const unsubGlobal = subscribeToChat('global', (messages) => {
+      if (window.location.pathname === '/chat') {
+        setUnreadCount(0);
+        globalPrevCountRef.current = 0;
+        return;
+      }
+
       const currentRead = parseInt(localStorage.getItem(`read_global_${user.id}`) || '0', 10);
       const unreadMsgs = messages.filter(m => m.createdAt > currentRead && m.userId !== user.id);
       
@@ -92,9 +98,7 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
          showBrowserNotification(`Team Discord`, { body: `You have ${c - globalPrevCountRef.current} new message(s)!`, icon: '/logo.png' });
       }
       
-      if (window.location.pathname !== '/chat') {
-        setUnreadCount(c);
-      }
+      setUnreadCount(c);
       globalPrevCountRef.current = c;
     });
 
@@ -106,8 +110,20 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       
       projectRooms.forEach(room => {
         const unsub = subscribeToChat(room.id, (messages) => {
-          let storedRead = parseInt(localStorage.getItem(`read_project_${room.id}_${user.id}`) || '0', 10);
+          // Check if we are viewing the project chat
+          const isViewingProject = (window.location.pathname === '/member/project' && user.role === 'MEMBER') || 
+                                   (window.location.pathname === '/captain/projects' && user.role === 'CAPTAIN');
           
+          if (isViewingProject) {
+            // Note: Captain projects page shows multiple rooms. For members, they only see their own.
+            if (user.role === 'MEMBER') {
+              setProjectUnreadCount(0);
+              projectPrevCountRef.current = 0;
+              return;
+            }
+          }
+
+          let storedRead = parseInt(localStorage.getItem(`read_project_${room.id}_${user.id}`) || '0', 10);
           const unreadMsgs = messages.filter(m => m.createdAt > storedRead && m.userId !== user.id);
           projectCountsRef[room.id] = unreadMsgs.length;
 
@@ -118,9 +134,7 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
              showBrowserNotification(`Project Discord`, { body: `You have ${total - projectPrevCountRef.current} new message(s)!`, icon: '/logo.png' });
           }
           
-          if (window.location.pathname !== '/member/project') {
-            setProjectUnreadCount(total);
-          }
+          setProjectUnreadCount(total);
           projectPrevCountRef.current = total;
         });
         unsubs.push(unsub);

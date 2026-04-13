@@ -11,6 +11,8 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType>({ user: null, loading: true, setUser: () => {} });
 
+let initialFetchPromise: Promise<User | null> | null = null;
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -44,7 +46,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        const userDoc = await getCurrentUserRecord(session.user.id);
+        // Deduplicate concurrent StrictMode fetches
+        if (!initialFetchPromise) {
+          initialFetchPromise = getCurrentUserRecord(session.user.id);
+        }
+        
+        const userDoc = await initialFetchPromise;
+        
         if (mounted) {
           setUser(userDoc);
           if (userDoc) {

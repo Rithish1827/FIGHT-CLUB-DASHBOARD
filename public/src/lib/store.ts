@@ -329,7 +329,7 @@ export const subscribeToMyTasks = (userId: string, callback: (tasks: AppTask[]) 
   
   fetchTasks();
 
-  const channel = supabase.channel(`public:tasks:assigned_to=eq.${userId}`)
+  const channel = supabase.channel(`public:tasks:assigned_to=eq.${userId}-${Math.random()}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks', filter: `assigned_to=eq.${userId}` }, () => {
       fetchTasks();
     })
@@ -443,7 +443,7 @@ export const subscribeToChat = (roomId: string, callback: (messages: ChatMessage
   
   fetchChats();
 
-  const channel = supabase.channel(`public:chats:room_id=eq.${roomId}`)
+  const channel = supabase.channel(`public:chats:room_id=eq.${roomId}-${Math.random()}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'chats', filter: `room_id=eq.${roomId}` }, () => {
       fetchChats();
     })

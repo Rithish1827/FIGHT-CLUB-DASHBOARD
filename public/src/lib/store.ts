@@ -114,19 +114,9 @@ export const registerUser = async (
 export const loginUser = async (email: string, password: string) => {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
-
-  const userDoc = await getCurrentUserRecord(data.user.id);
-  if (!userDoc) throw new Error('User record not found in database.');
-
-  if (userDoc.approvalStatus === 'PENDING') {
-    await supabase.auth.signOut();
-    throw new Error('Your account is pending approval by the Captain.');
-  }
-
-  // Pre-seed the cache for instant next loads!
-  localStorage.setItem(`fc_user_${data.user.id}`, JSON.stringify(userDoc));
-
-  return userDoc;
+  // Prevent concurrent Web Lock deadlocks by not calling getCurrentUserRecord here.
+  // AuthProvider's onAuthStateChange will fetch and populate the user state.
+  return data.user;
 };
 
 export const loginWithGoogle = async () => {

@@ -32,12 +32,18 @@ export const Auth: React.FC = () => {
   useEffect(() => {
     if (!authLoading && currentUser) {
       if (currentUser.approvalStatus === 'APPROVED') {
-        navigate(currentUser.role === 'CAPTAIN' ? '/captain' : '/member');
+        navigate(currentUser.role === 'CAPTAIN' ? '/captain' : '/member', { replace: true });
       } else if (currentUser.approvalStatus === 'PENDING') {
-        // Just let it return if pending!
+        logout().then(() => {
+          setErrorMsg('Your account is pending approval by the Captain.');
+          setLoading(false);
+          setUser(null);
+        });
+      } else if (currentUser.approvalStatus === 'PENDING_SKILLS') {
+        setLoading(false);
       }
     }
-  }, [currentUser, authLoading, navigate]);
+  }, [currentUser, authLoading, navigate, setUser]);
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,15 +52,10 @@ export const Auth: React.FC = () => {
     
     try {
       if (isLoginView) {
-        const user = await loginUser(email, password);
-        if (user) {
-          if (user.approvalStatus === 'PENDING_SKILLS') {
-             setLoading(false);
-             return;
-          }
-          setUser(user);
-          navigate(user.role === 'CAPTAIN' ? '/captain' : '/member');
-        }
+        await loginUser(email, password);
+        // Do not setLoading(false) here or navigate.
+        // The AuthProvider's onAuthStateChange will pick up the session,
+        // update the `currentUser` context, and trigger the useEffect above to route or show an error.
       } else {
         let primarySkills: string[] = [];
         let secondarySkills: string[] = [];
@@ -88,13 +89,13 @@ export const Auth: React.FC = () => {
         } else {
           await logout();
           setSignupSuccess(true);
+          setLoading(false);
         }
       }
     } catch (err: any) {
       console.error("Auth error:", err);
       setErrorMsg(err?.message || 'Authentication failed.');
-    } finally {
-      setLoading(false);
+      setLoading(false); // Only set loading false if there was an error
     }
   };
 

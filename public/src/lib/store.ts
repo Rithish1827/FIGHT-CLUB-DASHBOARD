@@ -114,9 +114,14 @@ export const registerUser = async (
 export const loginUser = async (email: string, password: string) => {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
-  // Prevent concurrent Web Lock deadlocks by not calling getCurrentUserRecord here.
-  // AuthProvider's onAuthStateChange will fetch and populate the user state.
-  return data.user;
+  
+  // Wait a split second for Supabase's internal networking to release localStorage locks
+  await new Promise(r => setTimeout(r, 100));
+
+  const userDoc = await getCurrentUserRecord(data.user.id);
+  if (!userDoc) throw new Error('User record not found in database.');
+
+  return userDoc;
 };
 
 export const loginWithGoogle = async () => {

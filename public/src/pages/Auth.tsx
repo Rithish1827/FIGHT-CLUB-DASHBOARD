@@ -52,10 +52,21 @@ export const Auth: React.FC = () => {
     
     try {
       if (isLoginView) {
-        await loginUser(email, password);
-        // Do not setLoading(false) here or navigate.
-        // The AuthProvider's onAuthStateChange will pick up the session,
-        // update the `currentUser` context, and trigger the useEffect above to route or show an error.
+        const userDoc = await loginUser(email, password);
+        
+        if (userDoc) {
+          if (userDoc.approvalStatus === 'APPROVED') {
+            setUser(userDoc);
+            navigate(userDoc.role === 'CAPTAIN' ? '/captain' : '/member', { replace: true });
+          } else if (userDoc.approvalStatus === 'PENDING') {
+            await logout();
+            setErrorMsg('Your account is pending approval by the Captain.');
+            setLoading(false);
+          } else if (userDoc.approvalStatus === 'PENDING_SKILLS') {
+            setUser(userDoc);
+            setLoading(false);
+          }
+        }
       } else {
         let primarySkills: string[] = [];
         let secondarySkills: string[] = [];

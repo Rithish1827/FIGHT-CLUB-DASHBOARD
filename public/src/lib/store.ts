@@ -158,58 +158,73 @@ export const registerForegroundNotificationListener = async () => {
 // Data Fetching & Mutations
 // ----------------------------------------------------------------------------
 
+const activeUserFetches = new Map<string, Promise<User | null>>();
+
 export const getCurrentUserRecord = async (uid: string, retries = 2): Promise<User | null> => {
-  const { data, error } = await supabase.from('users').select('*').eq('id', uid).maybeSingle();
-  if (error) return null;
-  
-  if (!data) {
-    if (retries > 0) {
-      await new Promise(r => setTimeout(r, 500));
-      return getCurrentUserRecord(uid, retries - 1);
+  if (activeUserFetches.has(uid)) {
+    return activeUserFetches.get(uid)!;
+  }
+
+  const fetchPromise = (async () => {
+    const { data, error } = await supabase.from('users').select('*').eq('id', uid).maybeSingle();
+    if (error) return null;
+    
+    if (!data) {
+      if (retries > 0) {
+        await new Promise(r => setTimeout(r, 500));
+        return getCurrentUserRecord(uid, retries - 1);
+      }
+      
+      // Auto-create fallback for missing profile (e.g. from Google Auth, or manual table drops)
+      try {
+        console.warn(`User profile ${uid} missing in public.users. Attempting auto-recovery...`);
+        const { data: authData } = await supabase.auth.getUser();
+        const authUser = authData?.user;
+        
+        if (authUser && authUser.id === uid) {
+          // Check if any captains exist to auto-promote the first user
+          const { count } = await supabase.from('users').select('*', { count: 'exact', head: true }).eq('role', 'CAPTAIN');
+          const isFirstUser = count === 0;
+          
+          const generatedName = authUser.user_metadata?.name || 
+                                authUser.user_metadata?.full_name || 
+                                authUser.email?.split('@')[0] || 
+                                'Unknown User';
+
+          const newUser = {
+            id: uid,
+            name: generatedName,
+            email: authUser.email || '',
+            role: isFirstUser ? 'CAPTAIN' : 'MEMBER',
+            points: 0,
+            activity_points: 0,
+            reward_points: 0,
+            approval_status: isFirstUser ? 'APPROVED' : 'PENDING',
+            primary_skills: [],
+            secondary_skills: []
+          };
+          
+          const { data: inserted, error: insertError } = await supabase.from('users').upsert(newUser).select().single();
+          if (!insertError && inserted) {
+             return mapUserToCamel(inserted);
+          }
+        }
+      } catch (e) {
+        console.error("Auto-recovery failed", e);
+      }
+
+      return null;
     }
     
-    // Auto-create fallback for missing profile (e.g. from Google Auth, or manual table drops)
-    try {
-      console.warn(`User profile ${uid} missing in public.users. Attempting auto-recovery...`);
-      const { data: authData } = await supabase.auth.getUser();
-      const authUser = authData?.user;
-      
-      if (authUser && authUser.id === uid) {
-        // Check if any captains exist to auto-promote the first user
-        const { count } = await supabase.from('users').select('*', { count: 'exact', head: true }).eq('role', 'CAPTAIN');
-        const isFirstUser = count === 0;
-        
-        const generatedName = authUser.user_metadata?.name || 
-                              authUser.user_metadata?.full_name || 
-                              authUser.email?.split('@')[0] || 
-                              'Unknown User';
+    return mapUserToCamel(data);
+  })();
 
-        const newUser = {
-          id: uid,
-          name: generatedName,
-          email: authUser.email || '',
-          role: isFirstUser ? 'CAPTAIN' : 'MEMBER',
-          points: 0,
-          activity_points: 0,
-          reward_points: 0,
-          approval_status: isFirstUser ? 'APPROVED' : 'PENDING',
-          primary_skills: [],
-          secondary_skills: []
-        };
-        
-        const { data: inserted, error: insertError } = await supabase.from('users').upsert(newUser).select().single();
-        if (!insertError && inserted) {
-           return mapUserToCamel(inserted);
-        }
-      }
-    } catch (e) {
-      console.error("Auto-recovery failed", e);
-    }
-
-    return null;
-  }
+  activeUserFetches.set(uid, fetchPromise);
+  fetchPromise.finally(() => {
+    activeUserFetches.delete(uid);
+  });
   
-  return mapUserToCamel(data);
+  return fetchPromise;
 };
 
 export const getAllMembers = async (): Promise<User[]> => {

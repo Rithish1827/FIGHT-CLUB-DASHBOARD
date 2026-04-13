@@ -130,13 +130,15 @@ export const loginWithGoogle = async () => {
 };
 
 export const logout = async () => {
-  // Clear any cached user data to prevent ghost sessions and UI stuckness
-  Object.keys(localStorage).forEach(key => {
-    if (key.startsWith('fc_user_') || key.startsWith('read_')) {
-      localStorage.removeItem(key);
-    }
-  });
-  return supabase.auth.signOut();
+  try {
+    await supabase.auth.signOut({ scope: 'local' });
+  } catch (e) {
+    console.error("Force logout error:", e);
+  } finally {
+    // Nuclear clear to definitively prevent ghost sessions requiring manual wipes
+    localStorage.clear();
+    sessionStorage.clear();
+  }
 };
 
 export const resetPassword = async (email: string) => {

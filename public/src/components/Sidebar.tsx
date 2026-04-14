@@ -68,10 +68,8 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       localStorage.setItem(`read_global_${user.id}`, Date.now().toString());
     }
     if ((location.pathname === '/member/project' && user.role === 'MEMBER') || (location.pathname === '/captain/projects' && user.role === 'CAPTAIN')) {
-      if (user.role === 'MEMBER') {
-        setProjectUnreadCount(0);
-        projectPrevCountRef.current = 0;
-      }
+      setProjectUnreadCount(0);
+      projectPrevCountRef.current = 0;
       if (user.teamId) {
         localStorage.setItem(`read_project_${user.teamId}_${user.id}`, Date.now().toString());
       }
@@ -86,8 +84,12 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       if (location.pathname === '/chat') {
         localStorage.setItem(`read_global_${user.id}`, Date.now().toString());
       }
-      if ((location.pathname === '/member/project' && user.role === 'MEMBER' && user.teamId) || (location.pathname === '/captain/projects' && user.role === 'CAPTAIN' && user.teamId)) {
-        localStorage.setItem(`read_project_${user.teamId}_${user.id}`, Date.now().toString());
+      if ((location.pathname === '/member/project' && user.role === 'MEMBER') || (location.pathname === '/captain/projects' && user.role === 'CAPTAIN')) {
+        setProjectUnreadCount(0);
+        projectPrevCountRef.current = 0;
+        if (user.teamId) {
+          localStorage.setItem(`read_project_${user.teamId}_${user.id}`, Date.now().toString());
+        }
       }
       if (location.pathname === '/member/active' || location.pathname === '/captain/tasks') {
         localStorage.setItem(`read_tasks_${user.id}`, Date.now().toString());
@@ -151,17 +153,10 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
                                    (window.location.pathname === '/captain/projects' && user.role === 'CAPTAIN');
           
           if (isViewingProject) {
-            // Note: Captain projects page shows multiple rooms. For members, they only see their own.
-            if (user.role === 'MEMBER') {
-              setProjectUnreadCount(0);
-              projectPrevCountRef.current = 0;
-              localStorage.setItem(`read_project_${room.id}_${user.id}`, Date.now().toString());
-              return;
-            } else if (user.role === 'CAPTAIN') {
-               // Ignore general project chat toast for Captain while on the projects page to avoid spam
-               localStorage.setItem(`read_project_${room.id}_${user.id}`, Date.now().toString());
-               return;
-            }
+            setProjectUnreadCount(0);
+            projectPrevCountRef.current = 0;
+            localStorage.setItem(`read_project_${room.id}_${user.id}`, Date.now().toString());
+            return;
           }
 
           let storedRead = parseInt(localStorage.getItem(`read_project_${room.id}_${user.id}`) || '0', 10);

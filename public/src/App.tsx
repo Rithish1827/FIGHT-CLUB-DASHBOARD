@@ -76,7 +76,7 @@ function App() {
               <Route path="/captain/tasks" element={<CaptainTasks />} />
               <Route path="/captain/team" element={<CaptainTeam />} />
               <Route path="/captain/projects" element={<Projects />} />
-              <Route path="/member" element={<Navigate to="/member/active" replace />} />
+              <Route path="/member" element={<Navigate to="/member/dashboard" replace />} />
               <Route path="/member/dashboard" element={<MemberDashboard />} />
               <Route path="/member/active" element={<MemberActiveTasks />} />
               <Route path="/member/project" element={<Projects />} />

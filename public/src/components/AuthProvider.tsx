@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { getCurrentUserRecord } from '../lib/store';
 import type { User } from '../lib/store';
+import toast from 'react-hot-toast';
 
 interface AuthContextType {
   user: User | null;
@@ -39,15 +40,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         const userDoc = await getCurrentUserRecord(session.user.id);
+        const intent = sessionStorage.getItem('googleAuthIntent');
 
         if (!userDoc) {
           // session exists but custom user row missing -> clear broken auth state
+          if (intent === 'LOGIN') {
+            toast.error('Account not found. Please sign up instead.');
+            sessionStorage.removeItem('googleAuthIntent');
+          }
           await supabase.auth.signOut();
           if (isMounted) {
             setUser(null);
             setLoading(false);
           }
           return;
+        }
+
+        if (intent) {
+          sessionStorage.removeItem('googleAuthIntent');
         }
 
         if (isMounted) {
@@ -90,12 +100,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // fetch profile outside of complicated branching
         getCurrentUserRecord(session.user.id)
           .then(async (userDoc) => {
+            const intent = sessionStorage.getItem('googleAuthIntent');
             if (!userDoc) {
+              if (intent === 'LOGIN') {
+                toast.error('Account not found. Please sign up instead.');
+                sessionStorage.removeItem('googleAuthIntent');
+              }
               await supabase.auth.signOut();
               if (isMounted) {
                 setUser(null);
               }
               return;
+            }
+
+            if (intent) {
+              sessionStorage.removeItem('googleAuthIntent');
             }
 
             if (isMounted) {

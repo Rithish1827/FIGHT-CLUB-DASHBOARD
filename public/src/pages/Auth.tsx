@@ -114,6 +114,7 @@ export const Auth: React.FC = () => {
     setErrorMsg('');
     setLoading(true);
     try {
+      sessionStorage.setItem('googleAuthIntent', isLoginView ? 'LOGIN' : 'REGISTER');
       await loginWithGoogle();
       // Page will redirect
     } catch (err: any) {
@@ -130,24 +131,34 @@ export const Auth: React.FC = () => {
     setLoading(true);
 
     try {
-      const primarySkills = primarySkillsInput.split(',').map(s => s.trim()).filter(s => s);
-      const secondarySkills = secondarySkillsInput.split(',').map(s => s.trim()).filter(s => s);
+      let primarySkills: string[] = [];
+      let secondarySkills: string[] = [];
 
-      if (primarySkills.length !== 2 || secondarySkills.length !== 2) {
-        throw new Error('Please provide exactly 2 skills for each category.');
+      if (role === 'MEMBER') {
+        primarySkills = primarySkillsInput.split(',').map(s => s.trim()).filter(s => s);
+        secondarySkills = secondarySkillsInput.split(',').map(s => s.trim()).filter(s => s);
+
+        if (primarySkills.length !== 2 || secondarySkills.length !== 2) {
+          throw new Error('Please provide exactly 2 skills for each category.');
+        }
       }
 
-      await completeProfile(currentUser.id, primarySkills, secondarySkills, initialActivityPoints, initialRewardPoints);
+      await completeProfile(currentUser.id, primarySkills, secondarySkills, initialActivityPoints, initialRewardPoints, role);
       
-      const updatedUser = { ...currentUser, approvalStatus: 'PENDING' as const, primarySkills, secondarySkills };
+      const isCaptain = role === 'CAPTAIN';
+      const updatedUser = { ...currentUser, approvalStatus: (isCaptain ? 'APPROVED' : 'PENDING') as const, primarySkills, secondarySkills, role };
       setUser(updatedUser);
-      setSignupSuccess(true);
+      
+      if (isCaptain) {
+        navigate('/captain/dashboard', { replace: true });
+        setLoading(false);
+      } else {
+        setSignupSuccess(true);
+      }
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to complete profile.');
       setLoading(false);
     }
-    // Note: Do not finally { setLoading(false) } on success because the useEffect will log them out automatically
-    // due to their status being updated to PENDING. Doing otherwise creates flickers.
   };
 
   const handleResetPassword = async () => {
@@ -205,22 +216,35 @@ export const Auth: React.FC = () => {
             <>
               {isPendingSkills ? (
                 <form onSubmit={handleCompleteProfile}>
-                  <div className="sh-mb-4">
-                    <label className="sh-label">Primary Skills (Exactly 2, comma separated)</label>
-                    <input type="text" className="sh-input" value={primarySkillsInput} onChange={(e) => setPrimarySkillsInput(e.target.value)} required placeholder="e.g. React, Node.js" />
-                  </div>
-                  <div className="sh-mb-4">
-                    <label className="sh-label">Secondary Skills (Exactly 2, comma separated)</label>
-                    <input type="text" className="sh-input" value={secondarySkillsInput} onChange={(e) => setSecondarySkillsInput(e.target.value)} required placeholder="e.g. Python, UI Design" />
-                  </div>
-                  <div className="sh-mb-4">
-                    <label className="sh-label">Initial Activity Points</label>
-                    <input type="number" className="sh-input" value={initialActivityPoints} onChange={(e) => setInitialActivityPoints(Number(e.target.value))} required min="0" />
-                  </div>
                   <div className="sh-mb-6">
-                    <label className="sh-label">Initial Reward Points</label>
-                    <input type="number" className="sh-input" value={initialRewardPoints} onChange={(e) => setInitialRewardPoints(Number(e.target.value))} required min="0" />
+                    <label className="sh-label">Role</label>
+                    <select className="sh-select" value={role} onChange={(e) => setRole(e.target.value as Role)} required>
+                      <option value="MEMBER">Team Member</option>
+                      <option value="CAPTAIN">Team Captain</option>
+                    </select>
                   </div>
+
+                  {role === 'MEMBER' && (
+                    <>
+                      <div className="sh-mb-4">
+                        <label className="sh-label">Primary Skills (Exactly 2, comma separated)</label>
+                        <input type="text" className="sh-input" value={primarySkillsInput} onChange={(e) => setPrimarySkillsInput(e.target.value)} required placeholder="e.g. React, Node.js" />
+                      </div>
+                      <div className="sh-mb-4">
+                        <label className="sh-label">Secondary Skills (Exactly 2, comma separated)</label>
+                        <input type="text" className="sh-input" value={secondarySkillsInput} onChange={(e) => setSecondarySkillsInput(e.target.value)} required placeholder="e.g. Python, UI Design" />
+                      </div>
+                      <div className="sh-mb-4">
+                        <label className="sh-label">Initial Activity Points</label>
+                        <input type="number" className="sh-input" value={initialActivityPoints} onChange={(e) => setInitialActivityPoints(Number(e.target.value))} required min="0" />
+                      </div>
+                      <div className="sh-mb-6">
+                        <label className="sh-label">Initial Reward Points</label>
+                        <input type="number" className="sh-input" value={initialRewardPoints} onChange={(e) => setInitialRewardPoints(Number(e.target.value))} required min="0" />
+                      </div>
+                    </>
+                  )}
+                  
                   <button type="submit" disabled={loading} className="sh-button sh-button-primary sh-w-full">
                     {loading ? 'Submitting...' : 'Complete Registration'}
                   </button>
@@ -329,7 +353,7 @@ export const Auth: React.FC = () => {
                       <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
                       <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
                     </svg>
-                    Continue with Google
+                    {isLoginView ? 'Sign in with Google' : 'Sign up with Google'}
                   </button>
 
                   <div className="divider">

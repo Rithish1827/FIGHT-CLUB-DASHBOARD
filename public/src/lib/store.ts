@@ -140,7 +140,12 @@ export const loginUser = async (email: string, password: string) => {
 };
 
 export const loginWithGoogle = async () => {
-  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google' });
+  const { error } = await supabase.auth.signInWithOAuth({ 
+    provider: 'google',
+    options: {
+      redirectTo: window.location.origin
+    }
+  });
   if (error) throw error;
 };
 
@@ -194,6 +199,11 @@ export const getCurrentUserRecord = async (uid: string, retries = 2): Promise<Us
         
         // Auto-create fallback for missing profile (e.g. from Google Auth, or manual table drops)
         try {
+          if (sessionStorage.getItem('googleAuthIntent') === 'LOGIN') {
+            console.warn(`User profile ${uid} missing in public.users, but intent is LOGIN. Aborting auto-recovery.`);
+            return null;
+          }
+
           console.warn(`User profile ${uid} missing in public.users. Attempting auto-recovery...`);
           const { data: authData } = await supabase.auth.getUser();
           const authUser = authData?.user;
@@ -222,12 +232,19 @@ export const getCurrentUserRecord = async (uid: string, retries = 2): Promise<Us
             };
             
             const { data: inserted, error: insertError } = await supabase.from('users').upsert(newUser).select().single();
+            if (insertError) {
+              console.error("Auto-recovery insert failed:", insertError);
+            }
             if (!insertError && inserted) {
                return mapUserToCamel(inserted);
+            } else if (!insertError) {
+              console.error("Auto-recovery insert succeeded but returned no data.");
             }
+          } else {
+            console.warn("Auto-recovery aborted: no authUser found or id mismatch.");
           }
         } catch (e) {
-          console.error("Auto-recovery failed", e);
+          console.error("Auto-recovery threw an exception", e);
         }
 
         return null;
@@ -463,14 +480,16 @@ export const completeProfile = async (
   primarySkills: string[],
   secondarySkills: string[],
   initialActivityPoints: number = 0,
-  initialRewardPoints: number = 0
+  initialRewardPoints: number = 0,
+  role: Role = 'MEMBER'
 ) => {
   await supabase.from('users').update({
     primary_skills: primarySkills,
     secondary_skills: secondarySkills,
     activity_points: initialActivityPoints,
     reward_points: initialRewardPoints,
-    approval_status: 'PENDING'
+    role,
+    approval_status: role === 'CAPTAIN' ? 'APPROVED' : 'PENDING'
   }).eq('id', userId);
 };
 

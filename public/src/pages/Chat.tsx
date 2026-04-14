@@ -65,8 +65,23 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
 
       if (editingMessageId) {
         await editChatMessage(editingMessageId, inputText.trim());
+        setMessages(prev => prev.map(m => m.id === editingMessageId ? { ...m, text: inputText.trim(), editedAt: Date.now() } : m));
         setEditingMessageId(null);
       } else {
+        const optimisticMsg: ChatMessage = {
+          id: `temp-${Date.now()}`,
+          text: inputText.trim(),
+          userId: currentUser.id,
+          userName: currentUser.name,
+          userRole: currentUser.role,
+          roomId,
+          createdAt: Date.now(),
+          image: encodedImage,
+          replyToId: replyingTo?.id,
+          replyToUserName: replyingTo?.userName,
+          replyToText: replyingTo?.text
+        };
+        
         await sendChatMessage(
           inputText.trim(), 
           currentUser.id, 
@@ -76,6 +91,9 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
           replyingTo ? { id: replyingTo.id!, userName: replyingTo.userName, text: replyingTo.text } : undefined,
           encodedImage
         );
+        
+        // Optimistically add to UI immediately
+        setMessages(prev => [...prev, optimisticMsg]);
         setReplyingTo(null);
         setImageFile(null);
       }
@@ -84,9 +102,12 @@ export const Chat: React.FC<{ roomId?: string; roomName?: string; description?: 
       console.error('Failed to send message:', err);
     } finally {
       setIsUploading(false);
-      // Reset file input value manually to allow selecting the same file again if desired
+      // Reset file input value manually
       const fileInput = document.getElementById('chat-image-upload') as HTMLInputElement;
       if (fileInput) fileInput.value = '';
+      setTimeout(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
     }
   };
 

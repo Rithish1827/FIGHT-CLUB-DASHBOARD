@@ -67,56 +67,27 @@ function App() {
           }
         }} />
         <Router>
-          <Routes>
-            <Route path="/" element={<Navigate to="/auth" replace />} />
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/captain" element={<Navigate to="/captain/dashboard" replace />} />
-            <Route path="/captain/dashboard" element={
-              <AppLayout>
-                <CaptainDashboard />
-              </AppLayout>
-            } />
-            <Route path="/captain/tasks" element={
-              <AppLayout>
-                <CaptainTasks />
-              </AppLayout>
-            } />
-            <Route path="/captain/team" element={
-              <AppLayout>
-                <CaptainTeam />
-              </AppLayout>
-            } />
-            <Route path="/captain/projects" element={
-              <AppLayout>
-                <Projects />
-              </AppLayout>
-            } />
-            <Route path="/member" element={<Navigate to="/member/active" replace />} />
-            <Route path="/member/dashboard" element={
-              <AppLayout>
-                <MemberDashboard />
-              </AppLayout>
-            } />
-            <Route path="/member/active" element={
-              <AppLayout>
-                <MemberActiveTasks />
-              </AppLayout>
-            } />
-            <Route path="/member/project" element={
-              <AppLayout>
-                <Projects />
-              </AppLayout>
-            } />
-            <Route path="/chat" element={
-              <AppLayout>
+          <AppLayout>
+            <Routes>
+              <Route path="/" element={<Navigate to="/auth" replace />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/captain" element={<Navigate to="/captain/dashboard" replace />} />
+              <Route path="/captain/dashboard" element={<CaptainDashboard />} />
+              <Route path="/captain/tasks" element={<CaptainTasks />} />
+              <Route path="/captain/team" element={<CaptainTeam />} />
+              <Route path="/captain/projects" element={<Projects />} />
+              <Route path="/member" element={<Navigate to="/member/active" replace />} />
+              <Route path="/member/dashboard" element={<MemberDashboard />} />
+              <Route path="/member/active" element={<MemberActiveTasks />} />
+              <Route path="/member/project" element={<Projects />} />
+              <Route path="/chat" element={
                 <div className="chat-page-container">
                   <Chat />
                 </div>
-              </AppLayout>
-            } />
-
-            <Route path="*" element={<Navigate to="/auth" replace />} />
-          </Routes>
+              } />
+              <Route path="*" element={<Navigate to="/auth" replace />} />
+            </Routes>
+          </AppLayout>
         </Router>
       </AuthProvider>
     </ErrorBoundary>

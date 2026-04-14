@@ -53,14 +53,18 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
   // Update read times when route changes
   useEffect(() => {
     if (!user) return;
+    
+    // Set initially when landing on the path
     if (location.pathname === '/chat') {
       setUnreadCount(0);
       globalPrevCountRef.current = 0;
       localStorage.setItem(`read_global_${user.id}`, Date.now().toString());
     }
-    if (location.pathname === '/member/project' && user.role === 'MEMBER') {
-      setProjectUnreadCount(0);
-      projectPrevCountRef.current = 0;
+    if ((location.pathname === '/member/project' && user.role === 'MEMBER') || (location.pathname === '/captain/projects' && user.role === 'CAPTAIN')) {
+      if (user.role === 'MEMBER') {
+        setProjectUnreadCount(0);
+        projectPrevCountRef.current = 0;
+      }
       if (user.teamId) {
         localStorage.setItem(`read_project_${user.teamId}_${user.id}`, Date.now().toString());
       }
@@ -69,6 +73,19 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       setUnreadTasksCount(0);
       localStorage.setItem(`read_tasks_${user.id}`, Date.now().toString());
     }
+
+    // Update storage when leaving the path so no notifications trigger for messages already seen while on the tab
+    return () => {
+      if (location.pathname === '/chat') {
+        localStorage.setItem(`read_global_${user.id}`, Date.now().toString());
+      }
+      if ((location.pathname === '/member/project' && user.role === 'MEMBER' && user.teamId) || (location.pathname === '/captain/projects' && user.role === 'CAPTAIN' && user.teamId)) {
+        localStorage.setItem(`read_project_${user.teamId}_${user.id}`, Date.now().toString());
+      }
+      if (location.pathname === '/member/active' || location.pathname === '/captain/tasks') {
+        localStorage.setItem(`read_tasks_${user.id}`, Date.now().toString());
+      }
+    };
   }, [location.pathname, user]);
 
   useEffect(() => {
@@ -86,6 +103,7 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       if (window.location.pathname === '/chat') {
         setUnreadCount(0);
         globalPrevCountRef.current = 0;
+        localStorage.setItem(`read_global_${user.id}`, Date.now().toString());
         return;
       }
 
@@ -110,7 +128,6 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       
       projectRooms.forEach(room => {
         const unsub = subscribeToChat(room.id, (messages) => {
-          // Check if we are viewing the project chat
           const isViewingProject = (window.location.pathname === '/member/project' && user.role === 'MEMBER') || 
                                    (window.location.pathname === '/captain/projects' && user.role === 'CAPTAIN');
           
@@ -119,7 +136,12 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
             if (user.role === 'MEMBER') {
               setProjectUnreadCount(0);
               projectPrevCountRef.current = 0;
+              localStorage.setItem(`read_project_${room.id}_${user.id}`, Date.now().toString());
               return;
+            } else if (user.role === 'CAPTAIN') {
+               // Ignore general project chat toast for Captain while on the projects page to avoid spam
+               localStorage.setItem(`read_project_${room.id}_${user.id}`, Date.now().toString());
+               return;
             }
           }
 

@@ -9,22 +9,29 @@ interface AuthContextType {
   setUser: (user: User | null) => void;
 }
 
-const AuthContext = createContext<AuthContextType>({ user: null, loading: true, setUser: () => {} });
+const AuthContext = createContext<AuthContextType>({
+  user: null,
+  loading: true,
+  setUser: () => {},
+});
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let mounted = true;
+    let isMounted = true;
 
-    // Check initial session
-    const initializeAuth = async () => {
+    const loadUserFromSession = async () => {
       try {
-        const { data: { session }, error } = await supabase.auth.getSession();
-        
-        if (error || !session?.user) {
-          if (mounted) {
+        setLoading(true);
+
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        if (!session?.user) {
+          if (isMounted) {
             setUser(null);
             setLoading(false);
           }
@@ -32,51 +39,98 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         const userDoc = await getCurrentUserRecord(session.user.id);
-        
-        if (mounted) {
-          setUser(userDoc);
+
+        if (!userDoc) {
+          // session exists but custom user row missing -> clear broken auth state
+          await supabase.auth.signOut();
+          if (isMounted) {
+            setUser(null);
+            setLoading(false);
+          }
+          return;
         }
-      } catch (err) {
-        console.error("Failed to get session:", err);
-        if (mounted) setUser(null);
-      } finally {
-        if (mounted) setLoading(false);
+
+        if (isMounted) {
+          setUser(userDoc);
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error('Auth init error:', error);
+        await supabase.auth.signOut();
+        if (isMounted) {
+          setUser(null);
+          setLoading(false);
+        }
       }
     };
 
-    initializeAuth();
+    loadUserFromSession();
 
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'INITIAL_SESSION') return;
-      
-      try {
-        if (session?.user) {
-          const userDoc = await getCurrentUserRecord(session.user.id);
-          if (mounted) {
-            setUser(userDoc);
-          }
-        } else {
-          if (mounted) setUser(null);
-        }
-      } catch (err) {
-        console.error("Auth state change error:", err);
-        if (mounted) setUser(null);
-      } finally {
-        // Only force loading to false if we are actually tracking a state change that was blocking UI
-        if (mounted) setLoading(false);
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      // keep this callback lightweight
+      console.log('Auth event:', event);
+
+      if (!isMounted) return;
+
+      if (event === 'SIGNED_OUT') {
+        setUser(null);
+        setLoading(false);
+        return;
       }
+
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+        if (!session?.user) {
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+
+        // fetch profile outside of complicated branching
+        getCurrentUserRecord(session.user.id)
+          .then(async (userDoc) => {
+            if (!userDoc) {
+              await supabase.auth.signOut();
+              if (isMounted) {
+                setUser(null);
+              }
+              return;
+            }
+
+            if (isMounted) {
+              setUser(userDoc);
+            }
+          })
+          .catch(async (error) => {
+            console.error('Auth change profile fetch error:', error);
+            await supabase.auth.signOut();
+            if (isMounted) {
+              setUser(null);
+            }
+          })
+          .finally(() => {
+            if (isMounted) {
+              setLoading(false);
+            }
+          });
+
+        return;
+      }
+
+      // fallback
+      setLoading(false);
     });
 
     return () => {
-      mounted = false;
+      isMounted = false;
       subscription.unsubscribe();
     };
   }, []);
 
   return (
     <AuthContext.Provider value={{ user, loading, setUser }}>
-        {children}
+      {children}
     </AuthContext.Provider>
   );
 };

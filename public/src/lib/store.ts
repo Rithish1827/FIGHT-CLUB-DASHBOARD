@@ -112,14 +112,29 @@ export const registerUser = async (
 };
 
 export const loginUser = async (email: string, password: string) => {
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) throw error;
-  
-  // Wait a split second for Supabase's internal networking to release localStorage locks
-  await new Promise(r => setTimeout(r, 100));
+  // Clear stale session first
+  await supabase.auth.signOut();
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  if (!data.user) {
+    throw new Error("Login failed: no user returned.");
+  }
 
   const userDoc = await getCurrentUserRecord(data.user.id);
-  if (!userDoc) throw new Error('User record not found in database.');
+
+  if (!userDoc) {
+    // Clean up broken session if custom user record is missing
+    await supabase.auth.signOut();
+    throw new Error("User record not found in database.");
+  }
 
   return userDoc;
 };
@@ -131,13 +146,14 @@ export const loginWithGoogle = async () => {
 
 export const logout = async () => {
   try {
-    await supabase.auth.signOut({ scope: 'local' });
+    await supabase.auth.signOut();
   } catch (e) {
-    console.error("Force logout error:", e);
+    console.error("Logout error:", e);
   } finally {
-    // Nuclear clear to definitively prevent ghost sessions requiring manual wipes
+    // safest cleanup
     localStorage.clear();
     sessionStorage.clear();
+    window.location.href = "/login";
   }
 };
 

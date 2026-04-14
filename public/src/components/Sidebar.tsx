@@ -6,10 +6,17 @@ import { cn } from '../lib/utils';
 import { useAuth } from './AuthProvider';
 import toast from 'react-hot-toast';
 
-const showBrowserNotification = async (title: string, options: NotificationOptions) => {
+const showBrowserNotification = async (title: string, options: NotificationOptions, onClick?: () => void) => {
   if (!('Notification' in window) || window.Notification.permission !== 'granted') return;
   try {
-    new window.Notification(title, options);
+    const notification = new window.Notification(title, options);
+    if (onClick) {
+      notification.onclick = () => {
+        window.focus();
+        onClick();
+        notification.close();
+      };
+    }
   } catch (e) {
     if ('serviceWorker' in navigator) {
       try {
@@ -112,8 +119,20 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       
       const c = unreadMsgs.length;
       if (c > globalPrevCountRef.current) {
-         toast(`You have ${c - globalPrevCountRef.current} new message(s) in Team Discord!`, { icon: '💬' });
-         showBrowserNotification(`Team Discord`, { body: `You have ${c - globalPrevCountRef.current} new message(s)!`, icon: '/logo.png' });
+         const msg = `You have ${c - globalPrevCountRef.current} new message(s) in Team Discord!`;
+         toast((t) => (
+           <div 
+             onClick={() => { toast.dismiss(t.id); navigate('/chat'); }}
+             style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column' }}
+           >
+             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+               <span>💬</span>
+               <span style={{ fontWeight: 500 }}>{msg}</span>
+             </div>
+             <span style={{ fontSize: '0.75rem', color: 'var(--muted-foreground)', marginTop: '0.25rem', paddingLeft: '1.5rem' }}>Click to view</span>
+           </div>
+         ));
+         showBrowserNotification(`Team Discord`, { body: msg, icon: '/logo.png' }, () => navigate('/chat'));
       }
       
       setUnreadCount(c);
@@ -152,8 +171,21 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
           const total = Object.values(projectCountsRef).reduce((a, b) => a + b, 0);
           
           if (total > projectPrevCountRef.current) {
-             toast(`You have ${total - projectPrevCountRef.current} new message(s) in Project Discord!`, { icon: '💬' });
-             showBrowserNotification(`Project Discord`, { body: `You have ${total - projectPrevCountRef.current} new message(s)!`, icon: '/logo.png' });
+             const msg = `You have ${total - projectPrevCountRef.current} new message(s) in Project Discord!`;
+             const route = user.role === 'CAPTAIN' ? '/captain/projects' : '/member/project';
+             toast((t) => (
+               <div 
+                 onClick={() => { toast.dismiss(t.id); navigate(route); }}
+                 style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column' }}
+               >
+                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                   <span>💬</span>
+                   <span style={{ fontWeight: 500 }}>{msg}</span>
+                 </div>
+                 <span style={{ fontSize: '0.75rem', color: 'var(--muted-foreground)', marginTop: '0.25rem', paddingLeft: '1.5rem' }}>Click to view</span>
+               </div>
+             ));
+             showBrowserNotification(`Project Discord`, { body: msg, icon: '/logo.png' }, () => navigate(route));
           }
           
           setProjectUnreadCount(total);
@@ -186,8 +218,20 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
       });
       
       if (newTasksCount > 0) {
-        toast(`New Task Assigned!`, { icon: '📋' });
-        showBrowserNotification(`New Task Assigned!`, { body: `You have new assignments.`, icon: '/logo.png' });
+        const route = user.role === 'CAPTAIN' ? '/captain/tasks' : '/member/active';
+        toast((t) => (
+          <div 
+            onClick={() => { toast.dismiss(t.id); navigate(route); }}
+            style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column' }}
+          >
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+              <span>📋</span>
+              <span style={{ fontWeight: 500 }}>New Task Assigned!</span>
+            </div>
+            <span style={{ fontSize: '0.75rem', color: 'var(--muted-foreground)', marginTop: '0.25rem', paddingLeft: '1.5rem' }}>Click to view</span>
+          </div>
+        ));
+        showBrowserNotification(`New Task Assigned!`, { body: `You have new assignments.`, icon: '/logo.png' }, () => navigate(route));
       }
 
       initialTaskLoadRef.current = false;

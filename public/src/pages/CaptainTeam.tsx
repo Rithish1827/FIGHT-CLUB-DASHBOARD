@@ -32,14 +32,26 @@ export const CaptainTeam: React.FC = () => {
     }
   };
 
+  const loadMembers = async () => {
+    try {
+      const allMembers = await import('../lib/store').then(m => m.getAllMembers());
+      setApprovedMembers(allMembers.filter(m => m.approvalStatus === 'APPROVED' || m.role === 'CAPTAIN'));
+      setPendingMembers(allMembers.filter(m => m.approvalStatus === 'PENDING' && m.role !== 'CAPTAIN'));
+    } catch (e) {
+      console.error("Failed to load members", e);
+    }
+  };
+
   const handleApprove = async (userId: string) => {
     await approveUser(userId);
+    await loadMembers();
     loadData();
   };
 
   const handleReject = async (userId: string) => {
     if (window.confirm('Are you sure you want to reject this user?')) {
       await rejectUser(userId);
+      await loadMembers();
       loadData();
     }
   };

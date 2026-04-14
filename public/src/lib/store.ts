@@ -158,7 +158,9 @@ export const logout = async () => {
     // safest cleanup
     localStorage.clear();
     sessionStorage.clear();
-    window.location.href = "/login";
+    if (!window.location.pathname.startsWith('/auth')) {
+      window.location.href = "/auth";
+    }
   }
 };
 

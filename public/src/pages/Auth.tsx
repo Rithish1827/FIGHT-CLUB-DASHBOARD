@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { loginUser, registerUser, loginWithGoogle, completeProfile, resetPassword, logout } from '../lib/store';
-import type { Role } from '../lib/store';
+import type { Role, ApprovalStatus } from '../lib/store';
 
 import { useAuth } from '../components/AuthProvider';
 
@@ -146,7 +146,7 @@ export const Auth: React.FC = () => {
       await completeProfile(currentUser.id, primarySkills, secondarySkills, initialActivityPoints, initialRewardPoints, role);
       
       const isCaptain = role === 'CAPTAIN';
-      const updatedUser = { ...currentUser, approvalStatus: (isCaptain ? 'APPROVED' : 'PENDING') as const, primarySkills, secondarySkills, role };
+      const updatedUser = { ...currentUser, approvalStatus: (isCaptain ? 'APPROVED' : 'PENDING') as ApprovalStatus, primarySkills, secondarySkills, role };
       setUser(updatedUser);
       
       if (isCaptain) {

@@ -216,7 +216,7 @@ export const getCurrentUserRecord = async (uid: string, retries = 2): Promise<Us
               points: 0,
               activity_points: 0,
               reward_points: 0,
-              approval_status: isFirstUser ? 'APPROVED' : 'PENDING',
+              approval_status: isFirstUser ? 'APPROVED' : 'PENDING_SKILLS',
               primary_skills: [],
               secondary_skills: []
             };
@@ -470,10 +470,8 @@ export const completeProfile = async (
     secondary_skills: secondarySkills,
     activity_points: initialActivityPoints,
     reward_points: initialRewardPoints,
-    approval_status: 'APPROVED'
+    approval_status: 'PENDING'
   }).eq('id', userId);
-
-  // We no longer logout since they don't have to wait for Captain approval
 };
 
 // ----------------------------------------------------------------------------

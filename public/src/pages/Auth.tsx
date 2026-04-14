@@ -139,14 +139,15 @@ export const Auth: React.FC = () => {
 
       await completeProfile(currentUser.id, primarySkills, secondarySkills, initialActivityPoints, initialRewardPoints);
       
-      const updatedUser = { ...currentUser, approvalStatus: 'APPROVED' as const, primarySkills, secondarySkills };
+      const updatedUser = { ...currentUser, approvalStatus: 'PENDING' as const, primarySkills, secondarySkills };
       setUser(updatedUser);
-      navigate(updatedUser.role === 'CAPTAIN' ? '/captain/dashboard' : '/member/dashboard', { replace: true });
+      setSignupSuccess(true);
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to complete profile.');
-    } finally {
       setLoading(false);
     }
+    // Note: Do not finally { setLoading(false) } on success because the useEffect will log them out automatically
+    // due to their status being updated to PENDING. Doing otherwise creates flickers.
   };
 
   const handleResetPassword = async () => {

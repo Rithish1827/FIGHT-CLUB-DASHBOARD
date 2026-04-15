@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { Home, LogOut, CheckSquare, Users, MessageSquare, Folder } from 'lucide-react';
+import { Home, LogOut, CheckSquare, Users, MessageSquare, Folder, Moon, Sun } from 'lucide-react';
 import { logout, subscribeToChat, subscribeToMyTasks, getAvailableRoomsForUser } from '../lib/store';
 import { cn } from '../lib/utils';
 import { useAuth } from './AuthProvider';
@@ -39,6 +39,22 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
   const [unreadCount, setUnreadCount] = useState(0);
   const [projectUnreadCount, setProjectUnreadCount] = useState(0);
   const [unreadTasksCount, setUnreadTasksCount] = useState(0);
+
+  const [isDark, setIsDark] = useState(() => {
+    return document.documentElement.classList.contains('dark') || localStorage.getItem('theme') === 'dark';
+  });
+
+  useEffect(() => {
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  }, [isDark]);
+
+  const toggleTheme = () => setIsDark(!isDark);
 
   const globalReadTimeRef = useRef(0);
   const projectReadTimeRef = useRef(0);
@@ -404,13 +420,24 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
           </div>
         </div>
         
-        <button 
-          onClick={handleLogout}
-          className="sh-button sh-button-outline sh-w-full"
-          style={{ justifyContent: 'center', color: 'var(--muted-foreground)' }}
-        >
-          <LogOut size={16} style={{ marginRight: '0.5rem' }} /> Log out
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button 
+            onClick={toggleTheme}
+            className="sh-button sh-button-outline"
+            style={{ padding: '0 0.75rem', color: 'var(--foreground)' }}
+            title={`Switch to ${isDark ? 'Light' : 'Dark'} Mode`}
+          >
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          
+          <button 
+            onClick={handleLogout}
+            className="sh-button sh-button-outline"
+            style={{ flex: 1, justifyContent: 'center', color: 'var(--muted-foreground)' }}
+          >
+            <LogOut size={16} style={{ marginRight: '0.5rem' }} /> Log out
+          </button>
+        </div>
       </div>
     </aside>
   );

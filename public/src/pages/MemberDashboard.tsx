@@ -195,7 +195,7 @@ export const MemberDashboard: React.FC = () => {
               <div style={{ padding: '0.5rem', background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)', borderRadius: '0.5rem', color: 'white' }}>
                 <Users size={20} />
               </div>
-              <h3 className="sh-card-title" style={{ fontSize: '1.25rem', background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Top fighters of the club</h3>
+              <h3 className="sh-card-title" style={{ fontSize: '1.4rem', fontWeight: 900, fontStyle: 'italic', letterSpacing: '1px', fontFamily: '"Impact", "Arial Black", sans-serif', textTransform: 'uppercase', background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>TOP FIGHTERS</h3>
             </div>
             
             {leaderboard.length === 0 ? (

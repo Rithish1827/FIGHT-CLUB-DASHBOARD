@@ -14,7 +14,7 @@ export const MemberDashboard: React.FC = () => {
   const [leaderboard, setLeaderboard] = useState<User[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [uploadingTaskId, setUploadingTaskId] = useState<string | null>(null);
-  const [skillsExpanded, setSkillsExpanded] = useState(false);
+
 
   useEffect(() => {
     if (!loading) {

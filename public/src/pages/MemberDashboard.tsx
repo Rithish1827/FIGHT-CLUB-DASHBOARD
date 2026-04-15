@@ -92,7 +92,7 @@ export const MemberDashboard: React.FC = () => {
             </div>
             <div>
               <div style={{ fontSize: '2rem', fontWeight: 700, lineHeight: 1 }}>{userRank > 0 ? `#${userRank}` : 'N/A'}</div>
-              <div className="sh-card-description">Global Rank</div>
+              <div className="sh-card-description">Club Rank</div>
             </div>
           </div>
 

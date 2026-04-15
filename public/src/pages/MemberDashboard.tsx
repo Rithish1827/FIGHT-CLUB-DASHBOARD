@@ -4,7 +4,7 @@ import { getTasksForUser, subscribeToMembers, uploadProofImage, submitTaskForRev
 import type { AppTask, User } from '../lib/store';
 import { TaskCard } from '../components/TaskCard';
 import { useAuth } from '../components/AuthProvider';
-import { Trophy, CheckCircle, Clock, Users } from 'lucide-react';
+import { Crown, Trophy, CheckCircle, Clock, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export const MemberDashboard: React.FC = () => {
@@ -188,69 +188,102 @@ export const MemberDashboard: React.FC = () => {
             {leaderboard.length === 0 ? (
               <p className="sh-card-description" style={{ textAlign: 'center', margin: '2rem 0' }}>No active team members.</p>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                {leaderboard.slice(0, 5).map((m, index) => {
-                  let bgColor = 'var(--background)';
-                  let borderColor = 'rgba(255,255,255,0.05)';
-                  let iconColor = 'var(--muted-foreground)';
-                  let badgeBgColor = 'rgba(255,255,255,0.05)';
-                  let badgeTextColor = 'var(--foreground)';
-                  
-                  if (index === 0) {
-                     bgColor = 'linear-gradient(135deg, rgba(250, 204, 21, 0.15), rgba(250, 204, 21, 0.05))';
-                     borderColor = 'rgba(250, 204, 21, 0.3)';
-                     iconColor = '#facc15';
-                     badgeBgColor = 'rgba(250, 204, 21, 0.2)';
-                     badgeTextColor = '#facc15';
-                  } else if (index === 1) {
-                     bgColor = 'linear-gradient(135deg, rgba(156, 163, 175, 0.15), rgba(156, 163, 175, 0.05))';
-                     borderColor = 'rgba(156, 163, 175, 0.3)';
-                     iconColor = '#9ca3af';
-                     badgeBgColor = 'rgba(156, 163, 175, 0.2)';
-                     badgeTextColor = '#9ca3af';
-                  } else if (index === 2) {
-                     bgColor = 'linear-gradient(135deg, rgba(180, 83, 9, 0.15), rgba(180, 83, 9, 0.05))';
-                     borderColor = 'rgba(180, 83, 9, 0.3)';
-                     iconColor = '#b45309';
-                     badgeBgColor = 'rgba(180, 83, 9, 0.2)';
-                     badgeTextColor = '#fb923c';
-                  }
-
-                  const isCurrentUser = m.id === currentUser.id;
-
-                  return (
-                    <div 
-                      key={m.id} 
-                      className="sh-flex-between sh-items-center" 
-                      style={{ 
-                        padding: '0.875rem', 
-                        background: bgColor,
-                        borderRadius: '0.75rem', 
-                        border: `1px solid ${borderColor}`,
-                        boxShadow: index === 0 ? '0 4px 12px -4px rgba(250, 204, 21, 0.2)' : 'none',
-                        position: 'relative',
-                        overflow: 'hidden'
-                      }}
-                    >
-                      {isCurrentUser && (
-                        <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '3px', background: 'var(--primary)', borderRadius: '3px 0 0 3px' }} />
-                      )}
-                      <div className="sh-flex sh-items-center sh-gap-3" style={{ flex: 1, minWidth: 0, paddingLeft: isCurrentUser ? '6px' : '0' }}>
-                        <div style={{ fontWeight: 800, fontSize: index <= 2 ? '1.25rem' : '1.125rem', color: iconColor, width: '28px', textAlign: 'center', flexShrink: 0, textShadow: index === 0 ? '0 0 10px rgba(250,204,21,0.5)' : 'none' }}>
-                          #{index + 1}
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                          <span style={{ fontWeight: isCurrentUser ? 700 : 600, fontSize: '0.95rem', color: isCurrentUser ? 'var(--primary)' : 'var(--foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {m.name} {isCurrentUser && '(You)'}
-                          </span>
-                        </div>
+              <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'center' }}>
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: '0.5rem', marginTop: '1.5rem', paddingBottom: '1rem' }}>
+                  {/* Rank 3 */}
+                  {leaderboard.length > 2 && (
+                    <div style={{ 
+                      display: 'flex', flexDirection: 'column', alignItems: 'center', 
+                      background: 'var(--card)', borderRadius: '0.75rem', padding: '0.75rem', 
+                      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)', 
+                      border: leaderboard[2].id === currentUser.id ? '2px solid #10b981' : '1px solid rgba(16, 185, 129, 0.2)',
+                      transform: 'scale(0.9)', transformOrigin: 'bottom', width: '30%', minWidth: '80px', position: 'relative'
+                    }}>
+                      <div style={{ 
+                        width: '24px', height: '24px', borderRadius: '50%', backgroundColor: '#10b981', color: 'white', display: 'flex', 
+                        alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 'bold', position: 'absolute', 
+                        top: '-10px', left: '-10px', border: '2px solid var(--card)'
+                      }}>3</div>
+                      <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.5rem', color: '#10b981' }}>
+                         <Users size={20} />
                       </div>
-                      <div style={{ background: badgeBgColor, color: badgeTextColor, fontWeight: 700, fontSize: '0.85rem', padding: '0.25rem 0.6rem', borderRadius: '999px', border: `1px solid ${borderColor}`, flexShrink: 0 }}>
-                        {m.activityPoints || 0} pts
+                      <div style={{ fontSize: '0.75rem', fontWeight: 600, textAlign: 'center', color: leaderboard[2].id === currentUser.id ? '#10b981' : 'var(--foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%', marginBottom: '0.5rem' }}>
+                        {leaderboard[2].name.split(' ')[0]}
+                      </div>
+                      <div style={{ background: '#10b981', color: 'white', fontSize: '0.7rem', fontWeight: 'bold', padding: '0.1rem 0.4rem', borderRadius: '999px', width: '100%', textAlign: 'center' }}>
+                        {leaderboard[2].activityPoints || 0}
                       </div>
                     </div>
-                  );
-                })}
+                  )}
+
+                  {/* Rank 1 */}
+                  {leaderboard.length > 0 && (
+                    <div style={{ 
+                      display: 'flex', flexDirection: 'column', alignItems: 'center', 
+                      background: 'var(--card)', borderRadius: '0.75rem', padding: '0.75rem', 
+                      boxShadow: '0 10px 15px -3px rgba(59, 130, 246, 0.2)', 
+                      border: leaderboard[0].id === currentUser.id ? '2px solid #3b82f6' : '1px solid rgba(59, 130, 246, 0.3)',
+                      transform: 'scale(1.1)', transformOrigin: 'bottom', width: '32%', minWidth: '85px', position: 'relative', zIndex: 10
+                    }}>
+                      <div style={{ position: 'absolute', top: '-28px', color: '#3b82f6' }}>
+                        <Crown size={28} fill="#3b82f6" />
+                      </div>
+                      <div style={{ 
+                        width: '28px', height: '28px', borderRadius: '50%', backgroundColor: '#3b82f6', color: 'white', display: 'flex', 
+                        alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 'bold', position: 'absolute', 
+                        top: '-12px', left: '-12px', border: '2px solid var(--card)'
+                      }}>1</div>
+                      <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'rgba(59, 130, 246, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.5rem', color: '#3b82f6' }}>
+                         <Users size={24} />
+                      </div>
+                      <div style={{ fontSize: '0.8rem', fontWeight: 700, textAlign: 'center', color: leaderboard[0].id === currentUser.id ? '#3b82f6' : 'var(--foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%', marginBottom: '0.5rem' }}>
+                        {leaderboard[0].name.split(' ')[0]}
+                      </div>
+                      <div style={{ background: '#3b82f6', color: 'white', fontSize: '0.75rem', fontWeight: 'bold', padding: '0.15rem 0.5rem', borderRadius: '999px', width: '100%', textAlign: 'center' }}>
+                        {leaderboard[0].activityPoints || 0}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Rank 2 */}
+                  {leaderboard.length > 1 && (
+                    <div style={{ 
+                      display: 'flex', flexDirection: 'column', alignItems: 'center', 
+                      background: 'var(--card)', borderRadius: '0.75rem', padding: '0.75rem', 
+                      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)', 
+                      border: leaderboard[1].id === currentUser.id ? '2px solid #ec4899' : '1px solid rgba(236, 72, 153, 0.2)',
+                      transform: 'scale(0.95)', transformOrigin: 'bottom', width: '30%', minWidth: '80px', position: 'relative'
+                    }}>
+                      <div style={{ 
+                        width: '24px', height: '24px', borderRadius: '50%', backgroundColor: '#ec4899', color: 'white', display: 'flex', 
+                        alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 'bold', position: 'absolute', 
+                        top: '-10px', right: '-10px', border: '2px solid var(--card)'
+                      }}>2</div>
+                      <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'rgba(236, 72, 153, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.5rem', color: '#ec4899' }}>
+                         <Users size={20} />
+                      </div>
+                      <div style={{ fontSize: '0.75rem', fontWeight: 600, textAlign: 'center', color: leaderboard[1].id === currentUser.id ? '#ec4899' : 'var(--foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%', marginBottom: '0.5rem' }}>
+                        {leaderboard[1].name.split(' ')[0]}
+                      </div>
+                      <div style={{ background: '#ec4899', color: 'white', fontSize: '0.7rem', fontWeight: 'bold', padding: '0.1rem 0.4rem', borderRadius: '999px', width: '100%', textAlign: 'center' }}>
+                        {leaderboard[1].activityPoints || 0}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                
+                {/* Current user if not in top 3 */}
+                {leaderboard.length > 3 && userRank > 3 && (
+                  <div style={{ marginTop: '0.5rem', paddingTop: '1rem', borderTop: '1px solid rgba(139, 92, 246, 0.1)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(139, 92, 246, 0.05)', padding: '0.75rem', borderRadius: '0.5rem', border: '1px solid rgba(139, 92, 246, 0.2)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                        <div style={{ fontWeight: 'bold', color: '#8b5cf6' }}>#{userRank}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--foreground)' }}>You</div>
+                      </div>
+                      <div style={{ fontWeight: 'bold', color: 'var(--primary)' }}>{currentUser.activityPoints || 0} pts</div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>

@@ -137,51 +137,17 @@ export const MemberDashboard: React.FC = () => {
             </div>
           </div>
           
-          <div className="sh-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            <div className="sh-card-description" style={{ fontSize: '0.875rem', fontWeight: 600, marginBottom: '0.25rem' }}>Primary Skills</div>
-            <div className="sh-flex sh-gap-2 sh-flex-wrap" style={{ marginBottom: '0.5rem' }}>
-              {currentUser.primarySkills && currentUser.primarySkills.length > 0 ? (
-                (skillsExpanded ? currentUser.primarySkills : currentUser.primarySkills.slice(0, 3)).map((skill, i) => (
-                  <span key={`p-${i}`} className="sh-badge sh-badge-secondary" style={{ backgroundColor: 'rgba(37, 99, 235, 0.1)', color: 'var(--primary)', border: '1px solid rgba(37, 99, 235, 0.2)', fontSize: '0.75rem', padding: '0.5rem', borderRadius: '0.5rem', aspectRatio: '1/1', width: '70px', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', wordBreak: 'break-word', lineHeight: '1.1' }}>
-                    {skill}
-                  </span>
-                ))
-              ) : (
-                <span className="sh-card-description" style={{ fontSize: '0.75rem' }}>Not provided</span>
-              )}
-            </div>
-            <div className="sh-card-description" style={{ fontSize: '0.875rem', fontWeight: 600, marginBottom: '0.25rem' }}>Secondary Skills</div>
-            <div className="sh-flex sh-gap-2 sh-flex-wrap" style={{ marginBottom: '0.5rem' }}>
-              {currentUser.secondarySkills && currentUser.secondarySkills.length > 0 ? (
-                (skillsExpanded ? currentUser.secondarySkills : currentUser.secondarySkills.slice(0, 3)).map((skill, i) => (
-                  <span key={`s-${i}`} className="sh-badge" style={{ backgroundColor: 'var(--muted)', color: 'var(--foreground)', fontSize: '0.75rem', padding: '0.5rem', borderRadius: '0.5rem', aspectRatio: '1/1', width: '70px', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', wordBreak: 'break-word', lineHeight: '1.1' }}>
-                    {skill}
-                  </span>
-                ))
-              ) : (
-                <span className="sh-card-description" style={{ fontSize: '0.75rem' }}>Not provided</span>
-              )}
-            </div>
-            {((currentUser.primarySkills && currentUser.primarySkills.length > 3) || (currentUser.secondarySkills && currentUser.secondarySkills.length > 3)) && (
-              <button 
-                onClick={() => setSkillsExpanded(!skillsExpanded)}
-                className="sh-btn-secondary" 
-                style={{ marginTop: '0.5rem', fontSize: '0.75rem', padding: '0.25rem 0.5rem', alignSelf: 'flex-start' }}
-              >
-                {skillsExpanded ? 'Show Less' : 'Expand Skills'}
-              </button>
-            )}
-          </div>
+
         </div>
 
         {/* Right Side: Leaderboard */}
-        <div style={{ gridColumn: '-2 / -1', minWidth: '320px', display: 'flex', justifyContent: 'center' }}>
+        <div style={{ gridColumn: '-2 / -1', minWidth: '280px', display: 'flex', justifyContent: 'center' }}>
           <div 
             className="sh-card" 
             style={{ 
               aspectRatio: '1 / 1',
               width: '100%',
-              maxWidth: '400px',
+              maxWidth: '300px',
               overflow: 'hidden', 
               background: 'linear-gradient(145deg, var(--card) 0%, rgba(37, 99, 235, 0.05) 100%)',
               border: '1px solid rgba(37, 99, 235, 0.2)',
@@ -195,7 +161,7 @@ export const MemberDashboard: React.FC = () => {
               <div style={{ padding: '0.5rem', background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)', borderRadius: '0.5rem', color: 'white' }}>
                 <Users size={20} />
               </div>
-              <h3 className="sh-card-title" style={{ fontSize: '1.4rem', fontWeight: 900, fontStyle: 'italic', letterSpacing: '1px', fontFamily: '"Impact", "Arial Black", sans-serif', textTransform: 'uppercase', background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>TOP FIGHTERS</h3>
+              <h3 className="sh-card-title" style={{ fontSize: '1.4rem', fontWeight: 900, fontStyle: 'italic', letterSpacing: '1px', fontFamily: '"Impact", "Arial Black", sans-serif', textTransform: 'uppercase', background: 'linear-gradient(135deg, #c52424ff, #361b1bff)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>TOP FIGHTERS</h3>
             </div>
             
             {leaderboard.length === 0 ? (

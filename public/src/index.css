@@ -1,11 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
   /* Light Red Fight Club Theme */
   --background: #fff0f0; 
   --foreground: #4a0404; 
   
-  --card: #ffffff;
+  --card: rgba(255, 245, 245, 0.85);
   --card-foreground: #4a0404;
   
   --primary: #d33c44; /* Subtle Red */
@@ -86,7 +86,7 @@ a:hover {
 }
 
 .sh-card {
-  background-color: rgba(255, 245, 245, 0.85); /* Light Tint Glassmorphism */
+  background-color: var(--card); /* Light Tint Glassmorphism */
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--card-foreground);
@@ -381,7 +381,7 @@ a:hover {
 
 .app-sidebar {
   width: var(--sidebar-width);
-  background-color: rgba(255, 245, 245, 0.85);
+  background-color: var(--card);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-right: 1px solid var(--border);
@@ -405,7 +405,7 @@ a:hover {
 .app-header {
   height: 4rem; /* h-16 */
   border-bottom: 1px solid var(--border);
-  background-color: rgba(255, 245, 245, 0.85);
+  background-color: var(--card);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -435,7 +435,7 @@ a:hover {
 .auth-card {
   width: 100%;
   max-width: 28rem; /* max-w-md */
-  background-color: rgba(255, 245, 245, 0.85);
+  background-color: var(--card);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: 1rem; /* rounded-2xl */
@@ -634,34 +634,35 @@ a:hover {
 }
 
 .dark {
-  /* Dark Red Fight Club Theme */
-  --background: #1a0505; 
-  --foreground: #fecaca; 
+  /* Classic High-Contrast Brutalist Dark Theme */
+  --background: #000000;
+  --foreground: #e2e8f0;
   
-  --card: #2d0a0a;
-  --card-foreground: #fecaca;
+  --card: rgba(248, 250, 252, 0.95);
+  --card-foreground: #020617;
   
-  --primary: #ef4444; 
+  --primary: #991b1b;
   --primary-foreground: #ffffff;
-  --primary-hover: #b91c1c; 
+  --primary-hover: #b91c1c;
   
-  --secondary: #4a0404; 
-  --secondary-foreground: #fecaca;
-  --secondary-hover: #7f1d1d; 
+  --secondary: #e2e8f0;
+  --secondary-foreground: #0f172a;
+  --secondary-hover: #cbd5e1;
   
-  --muted: #4a0404;
-  --muted-foreground: #fca5a5; 
+  --muted: #e2e8f0;
+  --muted-foreground: #334155;
   
-  --accent: #4a0404;
-  --accent-foreground: #fecaca;
+  --accent: #f1f5f9;
+  --accent-foreground: #020617;
   
-  --destructive: #dc2626; 
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   
-  --success: #10b981; 
+  --success: #10b981;
   --success-foreground: #ffffff;
   
-  --border: #7f1d1d; 
-  --input: #7f1d1d;
-  --ring: rgba(239, 68, 68, 0.4);
+  --border: #cbd5e1;
+  --input: #e2e8f0;
+  --ring: rgba(148, 163, 184, 0.4);
 }
+

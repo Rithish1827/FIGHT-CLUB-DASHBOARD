@@ -4,7 +4,7 @@ import { getTasksForUser, subscribeToMembers, uploadProofImage, submitTaskForRev
 import type { AppTask, User } from '../lib/store';
 import { TaskCard } from '../components/TaskCard';
 import { useAuth } from '../components/AuthProvider';
-import { Crown, Trophy, CheckCircle, Clock, Users } from 'lucide-react';
+import { Crown, Trophy, CheckCircle, Clock, Users, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export const MemberDashboard: React.FC = () => {
@@ -14,6 +14,23 @@ export const MemberDashboard: React.FC = () => {
   const [leaderboard, setLeaderboard] = useState<User[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [uploadingTaskId, setUploadingTaskId] = useState<string | null>(null);
+
+  const [selectedProfile, setSelectedProfile] = useState<User | null>(null);
+  const [profileTasks, setProfileTasks] = useState<AppTask[]>([]);
+  const [loadingProfileTasks, setLoadingProfileTasks] = useState(false);
+
+  const handleProfileClick = async (member: User) => {
+    setSelectedProfile(member);
+    setLoadingProfileTasks(true);
+    try {
+      const pTasks = await getTasksForUser(member.id);
+      setProfileTasks(pTasks.sort((a,b) => b.createdAt - a.createdAt));
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoadingProfileTasks(false);
+    }
+  };
 
 
   useEffect(() => {
@@ -141,13 +158,13 @@ export const MemberDashboard: React.FC = () => {
         </div>
 
         {/* Right Side: Leaderboard */}
-        <div style={{ gridColumn: '-2 / -1', minWidth: '280px', display: 'flex', justifyContent: 'center' }}>
+        <div style={{ gridColumn: '-2 / -1', minWidth: '320px', display: 'flex', justifyContent: 'center' }}>
           <div 
             className="sh-card" 
             style={{ 
               aspectRatio: '1 / 1',
               width: '100%',
-              maxWidth: '300px',
+              maxWidth: '450px',
               overflow: 'hidden', 
               background: 'linear-gradient(145deg, var(--card) 0%, rgba(37, 99, 235, 0.05) 100%)',
               border: '1px solid rgba(37, 99, 235, 0.2)',
@@ -171,12 +188,14 @@ export const MemberDashboard: React.FC = () => {
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: '0.5rem', marginTop: '1.5rem', paddingBottom: '1rem' }}>
                   {/* Rank 3 */}
                   {leaderboard.length > 2 && (
-                    <div style={{ 
+                    <div 
+                      onClick={() => handleProfileClick(leaderboard[2])}
+                      style={{ 
                       display: 'flex', flexDirection: 'column', alignItems: 'center', 
                       background: 'var(--card)', borderRadius: '0.75rem', padding: '0.75rem', 
                       boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)', 
                       border: leaderboard[2].id === currentUser.id ? '2px solid #10b981' : '1px solid rgba(16, 185, 129, 0.2)',
-                      transform: 'scale(0.9)', transformOrigin: 'bottom', width: '30%', minWidth: '80px', position: 'relative'
+                      transform: 'scale(0.9)', transformOrigin: 'bottom', width: '30%', minWidth: '80px', position: 'relative', cursor: 'pointer'
                     }}>
                       <div style={{ 
                         width: '24px', height: '24px', borderRadius: '50%', backgroundColor: '#10b981', color: 'white', display: 'flex', 
@@ -197,12 +216,14 @@ export const MemberDashboard: React.FC = () => {
 
                   {/* Rank 1 */}
                   {leaderboard.length > 0 && (
-                    <div style={{ 
+                    <div 
+                      onClick={() => handleProfileClick(leaderboard[0])}
+                      style={{ 
                       display: 'flex', flexDirection: 'column', alignItems: 'center', 
                       background: 'var(--card)', borderRadius: '0.75rem', padding: '0.75rem', 
                       boxShadow: '0 10px 15px -3px rgba(59, 130, 246, 0.2)', 
                       border: leaderboard[0].id === currentUser.id ? '2px solid #3b82f6' : '1px solid rgba(59, 130, 246, 0.3)',
-                      transform: 'scale(1.1)', transformOrigin: 'bottom', width: '32%', minWidth: '85px', position: 'relative', zIndex: 10
+                      transform: 'scale(1.1)', transformOrigin: 'bottom', width: '32%', minWidth: '85px', position: 'relative', zIndex: 10, cursor: 'pointer'
                     }}>
                       <div style={{ position: 'absolute', top: '-28px', color: '#3b82f6' }}>
                         <Crown size={28} fill="#3b82f6" />
@@ -226,12 +247,14 @@ export const MemberDashboard: React.FC = () => {
 
                   {/* Rank 2 */}
                   {leaderboard.length > 1 && (
-                    <div style={{ 
+                    <div 
+                      onClick={() => handleProfileClick(leaderboard[1])}
+                      style={{ 
                       display: 'flex', flexDirection: 'column', alignItems: 'center', 
                       background: 'var(--card)', borderRadius: '0.75rem', padding: '0.75rem', 
                       boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)', 
                       border: leaderboard[1].id === currentUser.id ? '2px solid #ec4899' : '1px solid rgba(236, 72, 153, 0.2)',
-                      transform: 'scale(0.95)', transformOrigin: 'bottom', width: '30%', minWidth: '80px', position: 'relative'
+                      transform: 'scale(0.95)', transformOrigin: 'bottom', width: '30%', minWidth: '80px', position: 'relative', cursor: 'pointer'
                     }}>
                       <div style={{ 
                         width: '24px', height: '24px', borderRadius: '50%', backgroundColor: '#ec4899', color: 'white', display: 'flex', 
@@ -323,6 +346,51 @@ export const MemberDashboard: React.FC = () => {
         </div>
         
       </div>
+
+      {/* Profile Modal */}
+      {selectedProfile && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', overflowY: 'auto' }}>
+          <div className="sh-card" style={{ maxWidth: '600px', width: '100%', display: 'flex', flexDirection: 'column', maxHeight: '90vh', overflow: 'hidden' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{selectedProfile.name}</h2>
+              <button className="sh-btn-secondary" style={{ padding: '0.5rem', borderRadius: '50%' }} onClick={() => setSelectedProfile(null)}>
+                <X size={20} />
+              </button>
+            </div>
+            
+            <div style={{ padding: '1.5rem 0', overflowY: 'auto' }}>
+              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1.5rem' }}>
+                <div style={{ padding: '1rem', backgroundColor: 'var(--primary)', color: 'white', borderRadius: '50%' }}>
+                  <Users size={32} />
+                </div>
+                <div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>{selectedProfile.activityPoints || 0} pts</div>
+                  <div className="sh-card-description">Rank #{leaderboard.findIndex(m => m.id === selectedProfile.id) + 1}</div>
+                </div>
+              </div>
+
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '1rem' }}>Task History</h3>
+              {loadingProfileTasks ? (
+                <p>Loading tasks...</p>
+              ) : profileTasks.length === 0 ? (
+                <p className="sh-card-description">No tasks found for this user.</p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  {profileTasks.map(t => (
+                     <div key={t.id} className="sh-card" style={{ padding: '1rem', background: 'var(--background)' }}>
+                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                         <div style={{ fontWeight: 'bold' }}>{t.title}</div>
+                         <div className="sh-badge sh-badge-secondary">{t.status}</div>
+                       </div>
+                       <div className="sh-card-description" style={{ fontSize: '0.85rem' }}>{t.pointsValue} Points</div>
+                     </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

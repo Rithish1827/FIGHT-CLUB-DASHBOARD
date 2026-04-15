@@ -170,8 +170,7 @@ export const MemberDashboard: React.FC = () => {
             className="sh-card" 
             style={{ 
               height: '100%', 
-              maxHeight: '400px', 
-              overflowY: 'auto', 
+              overflow: 'hidden', 
               background: 'linear-gradient(145deg, var(--card) 0%, rgba(37, 99, 235, 0.05) 100%)',
               border: '1px solid rgba(37, 99, 235, 0.2)',
               boxShadow: '0 8px 32px -8px rgba(37, 99, 235, 0.15)',

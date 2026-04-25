@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
   /* Light Red Fight Club Theme */
@@ -634,35 +634,35 @@ a:hover {
 }
 
 .dark {
-  /* Classic High-Contrast Brutalist Dark Theme */
-  --background: #000000;
-  --foreground: #e2e8f0;
+  /* Iron Man High-Tech Theme */
+  --background: #050505; /* Deep space black/dark armor */
+  --foreground: #f8fafc;
   
-  --card: rgba(248, 250, 252, 0.95);
-  --card-foreground: #020617;
+  --card: rgba(20, 20, 22, 0.85); /* Sleek metallic dark */
+  --card-foreground: #f8fafc;
   
-  --primary: #991b1b;
+  --primary: #dc2626; /* Armor Red */
   --primary-foreground: #ffffff;
-  --primary-hover: #b91c1c;
+  --primary-hover: #ef4444;
   
-  --secondary: #e2e8f0;
-  --secondary-foreground: #0f172a;
-  --secondary-hover: #cbd5e1;
+  --secondary: #eab308; /* Faceplate Gold */
+  --secondary-foreground: #000000;
+  --secondary-hover: #facc15;
   
-  --muted: #e2e8f0;
-  --muted-foreground: #334155;
+  --muted: #1f2937;
+  --muted-foreground: #9ca3af;
   
-  --accent: #f1f5f9;
-  --accent-foreground: #020617;
+  --accent: #0ea5e9; /* Arc Reactor Blue */
+  --accent-foreground: #ffffff;
   
-  --destructive: #dc2626;
+  --destructive: #991b1b;
   --destructive-foreground: #ffffff;
   
-  --success: #10b981;
+  --success: #06b6d4; /* Cyan/Blue for sci-fi feel instead of green */
   --success-foreground: #ffffff;
   
-  --border: #cbd5e1;
-  --input: #e2e8f0;
-  --ring: rgba(148, 163, 184, 0.4);
+  --border: rgba(220, 38, 38, 0.3); /* Subtle Red Border for Stark branding */
+  --input: #1f2937;
+  --ring: rgba(234, 179, 8, 0.6); /* Gold focus ring */
 }
 

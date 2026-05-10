@@ -8,6 +8,7 @@ import { MemberDashboard } from './pages/MemberDashboard';
 import { MemberActiveTasks } from './pages/MemberActiveTasks';
 import { Chat } from './pages/Chat';
 import { Projects } from './pages/Projects';
+import { CodingPractice } from './pages/CodingPractice';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 import { useState } from 'react';
@@ -85,6 +86,7 @@ function App() {
                   <Chat />
                 </div>
               } />
+              <Route path="/practice" element={<CodingPractice />} />
               <Route path="*" element={<Navigate to="/auth" replace />} />
             </Routes>
           </AppLayout>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { Home, LogOut, CheckSquare, Users, MessageSquare, Folder, Moon, Sun } from 'lucide-react';
+import { Home, LogOut, CheckSquare, Users, MessageSquare, Folder, Moon, Sun, Code } from 'lucide-react';
 import { logout, subscribeToChat, subscribeToMyTasks, getAvailableRoomsForUser } from '../lib/store';
 import { cn } from '../lib/utils';
 import { useAuth } from './AuthProvider';
@@ -370,6 +370,20 @@ export const Sidebar: React.FC<{ isOpen?: boolean; onClose?: () => void }> = ({ 
               {projectUnreadCount}
             </span>
           )}
+        </NavLink>
+
+        <NavLink 
+          to="/practice"
+          onClick={onClose}
+          className={({ isActive }) => cn(
+            "sh-flex sh-items-center sh-gap-2 sh-button sh-button-ghost",
+            isActive ? "sh-button-secondary font-medium" : "text-muted-foreground",
+            "justify-start w-full relative"
+          )}
+          style={{ justifyContent: 'flex-start', color: 'var(--foreground)' }}
+        >
+          <Code size={18} style={{ color: 'var(--muted-foreground)' }} /> 
+          <span style={{ flex: 1, textAlign: 'left' }}>Coding Practice</span>
         </NavLink>
 
         <div style={{ margin: '1rem 0 0.5rem', borderTop: '1px solid var(--border)' }} />

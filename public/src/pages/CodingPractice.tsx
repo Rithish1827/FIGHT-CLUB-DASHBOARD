@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
-import { Play, CheckCircle, XCircle, Code, List, FileText, Beaker, RotateCcw, CloudLightning, Maximize2, Settings, TerminalSquare } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { Play, CheckCircle, Code, List, FileText, Beaker, RotateCcw, CloudLightning, Maximize2, Settings, TerminalSquare } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 // Mock questions

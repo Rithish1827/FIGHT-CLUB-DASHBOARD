@@ -8,12 +8,80 @@
   overflow: hidden;
 }
 
-/* Reset typography that might inherit from global styles */
-.cp-container h1, .cp-container h2, .cp-container h3, .cp-container h4 {
-  text-transform: none !important;
-  letter-spacing: normal !important;
-  text-shadow: none !important;
+.cp-editor-body {
+  flex: 1;
+  display: flex;
+  position: relative;
+  background-color: #1e1e1e;
+  overflow: hidden;
+}
+
+.cp-line-numbers {
+  width: 2.5rem;
+  background-color: #1e1e1e;
+  border-right: 1px solid #333;
+  text-align: right;
+  padding: 0.75rem 0.5rem 0.75rem 0;
+  color: #858585;
+  font-family: monospace;
+  font-size: 0.8125rem;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+  overflow: hidden; /* Added to support programmatically scrolled line numbers */
+  box-sizing: border-box;
+}
+
+.cp-editor-textarea-wrapper {
+  flex: 1;
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.cp-textarea {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
+  padding: 0.75rem;
+  background: transparent !important;
+  color: transparent !important;
+  caret-color: #ffffff; /* Show white caret cursor */
+  font-family: monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  tab-size: 4;
+  white-space: pre;
+  resize: none;
+  border: none;
+  outline: none;
+  z-index: 2;
+  box-sizing: border-box;
+  overflow: auto;
+}
+
+.cp-highlight-pre {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0.75rem;
+  color: #d4d4d4;
+  font-family: monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  tab-size: 4;
+  white-space: pre;
+  pointer-events: none;
+  overflow: hidden; /* Scroll sync handles this */
+  z-index: 1;
+  box-sizing: border-box;
 }
 
 .cp-topbar {
@@ -685,4 +753,26 @@
 }
 .cp-case-btn:hover:not(.active) {
   background-color: #38383a;
+}
+
+/* Syntax Highlighting Tokens */
+.token-comment {
+  color: #6a9955;
+  font-style: italic;
+}
+.token-string {
+  color: #ce9178;
+}
+.token-keyword {
+  color: #569cd6;
+  font-weight: 600;
+}
+.token-function {
+  color: #dcdcaa;
+}
+.token-number {
+  color: #b5cea8;
+}
+.token-preprocessor {
+  color: #c586c0;
 }

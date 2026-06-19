@@ -3,6 +3,9 @@ import { Play, CheckCircle, Code, List, FileText, Beaker, RotateCcw, CloudLightn
 import { cn } from '../lib/utils';
 import './CodingPractice.css';
 
+// Supported Languages Type
+type SupportedLanguage = 'C' | 'C++' | 'Java' | 'Python' | 'JavaScript';
+
 // Mock questions
 const QUESTIONS = [
   {
@@ -20,8 +23,7 @@ const QUESTIONS = [
       '-10^9 <= nums[i] <= 10^9',
       '-10^9 <= target <= 10^9',
       'Only one valid answer exists.'
-    ],
-    initialCode: '/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number[]}\n */\nvar twoSum = function(nums, target) {\n    \n};'
+    ]
   },
   {
     id: 2,
@@ -35,8 +37,7 @@ const QUESTIONS = [
     constraints: [
       '1 <= s.length <= 10^5',
       's[i] is a printable ascii character.'
-    ],
-    initialCode: '/**\n * @param {character[]} s\n * @return {void} Do not return anything, modify s in-place instead.\n */\nvar reverseString = function(s) {\n    \n};'
+    ]
   },
   {
     id: 3,
@@ -50,14 +51,43 @@ const QUESTIONS = [
     constraints: [
       '1 <= s.length <= 2 * 10^5',
       's consists only of printable ASCII characters.'
-    ],
-    initialCode: '/**\n * @param {string} s\n * @return {boolean}\n */\nvar isPalindrome = function(s) {\n    \n};'
+    ]
   }
 ];
 
+// Predefined code templates per language for all mock questions
+const TEMPLATES: Record<number, Record<SupportedLanguage, string>> = {
+  1: {
+    C: `#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <stdbool.h>\n\n/**\n * Note: The returned array must be malloced, assume caller calls free().\n */\nint* twoSum(int* nums, int numsSize, int target, int* returnSize) {\n    \n}`,
+    'C++': `#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        \n    }\n};`,
+    Java: `import java.util.*;\n\nclass Solution {\n    public int[] twoSum(int[] nums, int target) {\n        \n    }\n}`,
+    Python: `from typing import List\n\nclass Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        `,
+    JavaScript: `/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number[]}\n */\nvar twoSum = function(nums, target) {\n    \n};`
+  },
+  2: {
+    C: `#include <stdio.h>\n#include <string.h>\n\nvoid reverseString(char* s, int sSize) {\n    \n}`,
+    'C++': `#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nclass Solution {\npublic:\n    void reverseString(vector<char>& s) {\n        \n    }\n};`,
+    Java: `import java.util.*;\n\nclass Solution {\n    public void reverseString(char[] s) {\n        \n    }\n}`,
+    Python: `from typing import List\n\nclass Solution:\n    def reverseString(self, s: List[str]) -> None:\n        """\n        Do not return anything, modify s in-place instead.\n        """\n        `,
+    JavaScript: `/**\n * @param {character[]} s\n * @return {void} Do not return anything, modify s in-place instead.\n */\nvar reverseString = function(s) {\n    \n};`
+  },
+  3: {
+    C: `#include <stdio.h>\n#include <string.h>\n#include <stdbool.h>\n#include <ctype.h>\n\nbool isPalindrome(char* s) {\n    \n}`,
+    'C++': `#include <iostream>\n#include <string>\n#include <cctype>\n\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isPalindrome(string s) {\n        \n    }\n};`,
+    Java: `import java.util.*;\n\nclass Solution {\n    public boolean isPalindrome(String s) {\n        \n    }\n}`,
+    Python: `class Solution:\n    def isPalindrome(self, s: str) -> bool:\n        `,
+    JavaScript: `/**\n * @param {string} s\n * @return {boolean}\n */\nvar isPalindrome = function(s) {\n    \n};`
+  }
+};
+
 export const CodingPractice = () => {
   const [selectedQuestion, setSelectedQuestion] = useState(QUESTIONS[0]);
-  const [code, setCode] = useState(selectedQuestion.initialCode);
+  const [selectedLanguage, setSelectedLanguage] = useState<SupportedLanguage>('C');
+  const [code, setCode] = useState(TEMPLATES[1]['C']);
+  
+  // Keep track of user code edits for each question-language combination
+  const [userCodes, setUserCodes] = useState<Record<string, string>>({});
+  
   const [isRunning, setIsRunning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [testResults, setTestResults] = useState<{ passed: number, total: number, tests: { status: 'pass' | 'fail', message: string, stdout?: string }[], type: 'run' | 'submit' } | null>(null);
@@ -70,15 +100,52 @@ export const CodingPractice = () => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const lineNumbersRef = useRef<HTMLDivElement>(null);
 
-  // When question changes, reset code, results, and cursor line
+  // When question changes, reset code and results
   const handleSelectQuestion = (q: typeof QUESTIONS[0]) => {
     setSelectedQuestion(q);
-    setCode(q.initialCode);
+    
+    // Save current code for current question before switching
+    setUserCodes(prev => ({
+      ...prev,
+      [`${selectedQuestion.id}-${selectedLanguage}`]: code
+    }));
+
+    // Retrieve saved code for target question/language, or load default template
+    const key = `${q.id}-${selectedLanguage}`;
+    const savedCode = userCodes[key];
+    const defaultCode = TEMPLATES[q.id]?.[selectedLanguage] || "";
+    setCode(savedCode !== undefined ? savedCode : defaultCode);
+
     setTestResults(null);
     setActiveLeftTab('description');
     setActiveBottomTab('testcase');
     setActiveTestCase(0);
     setActiveLine(0);
+  };
+
+  const handleSelectLanguage = (lang: SupportedLanguage) => {
+    // Save current code for active question and old language
+    setUserCodes(prev => ({
+      ...prev,
+      [`${selectedQuestion.id}-${selectedLanguage}`]: code
+    }));
+    
+    setSelectedLanguage(lang);
+    
+    // Retrieve saved code for target language, or load default template
+    const key = `${selectedQuestion.id}-${lang}`;
+    const savedCode = userCodes[key];
+    const defaultCode = TEMPLATES[selectedQuestion.id]?.[lang] || "";
+    setCode(savedCode !== undefined ? savedCode : defaultCode);
+    setActiveLine(0);
+  };
+
+  const handleCodeChange = (newVal: string) => {
+    setCode(newVal);
+    setUserCodes(prev => ({
+      ...prev,
+      [`${selectedQuestion.id}-${selectedLanguage}`]: newVal
+    }));
   };
 
   const runTests = (type: 'run' | 'submit') => {
@@ -94,8 +161,10 @@ export const CodingPractice = () => {
       let total = type === 'submit' ? 15 : selectedQuestion.examples.length;
       let tests: { status: 'pass' | 'fail', message: string, stdout?: string }[] = [];
 
+      const initialCodeLength = TEMPLATES[selectedQuestion.id]?.[selectedLanguage]?.length || 0;
+
       // Mock random result based on code length just to show different states
-      if (code.length > selectedQuestion.initialCode.length + 10) {
+      if (code.length > initialCodeLength + 10) {
         passed = total;
         for(let i = 0; i < total; i++) {
           tests.push({ status: 'pass', message: 'Accepted' });
@@ -137,7 +206,9 @@ export const CodingPractice = () => {
       const start = e.currentTarget.selectionStart;
       const end = e.currentTarget.selectionEnd;
       const newCode = code.substring(0, start) + '    ' + code.substring(end);
-      setCode(newCode);
+      
+      handleCodeChange(newCode);
+
       // Wait for React to update the state, then set cursor position
       setTimeout(() => {
         if (textareaRef.current) {
@@ -291,11 +362,16 @@ export const CodingPractice = () => {
                    <span>Code</span>
                 </div>
                 <div className="cp-editor-actions">
-                   <select className="cp-lang-select">
-                     <option>JavaScript</option>
-                     <option>Python</option>
-                     <option>Java</option>
-                     <option>C++</option>
+                   <select 
+                     value={selectedLanguage}
+                     onChange={(e) => handleSelectLanguage(e.target.value as SupportedLanguage)}
+                     className="cp-lang-select"
+                   >
+                     <option value="C">C</option>
+                     <option value="C++">C++</option>
+                     <option value="Java">Java</option>
+                     <option value="Python">Python</option>
+                     <option value="JavaScript">JavaScript</option>
                    </select>
                    <button className="cp-icon-btn"><Settings size={14} /></button>
                    <button className="cp-icon-btn"><Maximize2 size={14} /></button>
@@ -316,7 +392,7 @@ export const CodingPractice = () => {
                 <textarea
                   ref={textareaRef}
                   value={code}
-                  onChange={(e) => setCode(e.target.value)}
+                  onChange={(e) => handleCodeChange(e.target.value)}
                   onKeyDown={handleKeyDown}
                   onScroll={handleScroll}
                   onKeyUp={updateActiveLine}

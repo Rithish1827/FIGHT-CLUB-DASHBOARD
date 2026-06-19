@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { Play, CheckCircle, Code, List, FileText, Beaker, RotateCcw, CloudLightning, Maximize2, Settings, TerminalSquare } from 'lucide-react';
 import { cn } from '../lib/utils';
+import './CodingPractice.css';
 
 // Mock questions
 const QUESTIONS = [
@@ -64,10 +65,12 @@ export const CodingPractice = () => {
   const [activeLeftTab, setActiveLeftTab] = useState<'description' | 'problems'>('description');
   const [activeBottomTab, setActiveBottomTab] = useState<'testcase' | 'result'>('testcase');
   const [activeTestCase, setActiveTestCase] = useState(0);
+  const [activeLine, setActiveLine] = useState(0);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const lineNumbersRef = useRef<HTMLDivElement>(null);
 
-  // When question changes, reset code and results
+  // When question changes, reset code, results, and cursor line
   const handleSelectQuestion = (q: typeof QUESTIONS[0]) => {
     setSelectedQuestion(q);
     setCode(q.initialCode);
@@ -75,6 +78,7 @@ export const CodingPractice = () => {
     setActiveLeftTab('description');
     setActiveBottomTab('testcase');
     setActiveTestCase(0);
+    setActiveLine(0);
   };
 
   const runTests = (type: 'run' | 'submit') => {
@@ -112,7 +116,21 @@ export const CodingPractice = () => {
     }, type === 'submit' ? 2000 : 1000);
   };
 
-  // Sync textarea scrolling for line numbers (if we implement them)
+  // Sync textarea scrolling for line numbers
+  const handleScroll = (e: React.UIEvent<HTMLTextAreaElement>) => {
+    if (lineNumbersRef.current) {
+      lineNumbersRef.current.scrollTop = e.currentTarget.scrollTop;
+    }
+  };
+
+  // Track the active cursor line to highlight in gutter
+  const updateActiveLine = (e: React.SyntheticEvent<HTMLTextAreaElement>) => {
+    const selectionStart = e.currentTarget.selectionStart;
+    const codeBeforeCursor = code.substring(0, selectionStart);
+    const lineNumber = codeBeforeCursor.split('\n').length - 1;
+    setActiveLine(lineNumber);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Tab') {
       e.preventDefault();
@@ -124,64 +142,46 @@ export const CodingPractice = () => {
       setTimeout(() => {
         if (textareaRef.current) {
           textareaRef.current.selectionStart = textareaRef.current.selectionEnd = start + 4;
+          // Trigger line update
+          const codeBeforeCursor = newCode.substring(0, start + 4);
+          setActiveLine(codeBeforeCursor.split('\n').length - 1);
         }
       }, 0);
     }
   };
 
   return (
-    <div className="sh-flex sh-flex-col sh-bg-[#0a0a0a] sh-text-[#dfdfdf] leetcode-container" style={{ height: '100vh', fontFamily: 'Inter, sans-serif' }}>
-      <style>{`
-        .leetcode-container h1, .leetcode-container h2, .leetcode-container h3, .leetcode-container h4 {
-          text-transform: none !important;
-          letter-spacing: normal !important;
-          text-shadow: none !important;
-        }
-        .leetcode-html code {
-          background-color: #282828;
-          padding: 0.125rem 0.25rem;
-          border-radius: 0.25rem;
-          font-family: monospace;
-          color: #d4d4d4;
-        }
-        .leetcode-html p {
-          margin-bottom: 1rem;
-        }
-        .leetcode-html a {
-          color: #3b82f6;
-        }
-      `}</style>
-      
+    <div className="cp-container">
       {/* Top Navbar */}
-      <div className="sh-flex sh-items-center sh-justify-between sh-px-4 sh-py-2 sh-bg-[#1a1a1a] sh-border-b sh-border-[#333]">
-        <div className="sh-flex sh-items-center sh-gap-4">
-          <div className="sh-flex sh-items-center sh-gap-2 sh-font-bold sh-text-lg">
-            <Code className="sh-text-orange-500" />
+      <div className="cp-topbar">
+        <div className="cp-topbar-left">
+          <div className="cp-logo">
+            <Code className="cp-logo-icon" />
             <span>PracticeCode</span>
           </div>
-          <div className="sh-flex sh-gap-1 sh-bg-[#282828] sh-rounded-md sh-p-1">
+          <div className="cp-problem-list-toggle">
             <button 
-              onClick={() => setActiveLeftTab('problems')}
-              className={cn("sh-px-3 sh-py-1 sh-rounded sh-text-sm sh-transition-colors sh-flex sh-items-center sh-gap-2", activeLeftTab === 'problems' ? "sh-bg-[#3e3e42] sh-text-white" : "hover:sh-bg-[#333] sh-text-gray-400")}
+              onClick={() => setActiveLeftTab(activeLeftTab === 'problems' ? 'description' : 'problems')}
+              className={cn("cp-btn-toggle", activeLeftTab === 'problems' && "active")}
             >
               <List size={14} /> Problem List
             </button>
           </div>
         </div>
         
-        <div className="sh-flex sh-items-center sh-gap-3">
+        <div className="cp-topbar-right">
           <button 
             onClick={() => runTests('run')}
             disabled={isRunning || isSubmitting}
-            className="sh-bg-[#2c2c2c] hover:sh-bg-[#3d3d3d] sh-text-gray-200 sh-px-4 sh-py-1.5 sh-rounded sh-text-sm sh-flex sh-items-center sh-gap-2 sh-transition-colors"
+            className="cp-btn-run"
           >
-            {isRunning ? <RotateCcw size={14} className="sh-animate-spin" /> : <Play size={14} className="sh-text-green-500" />}
+            {isRunning ? <RotateCcw size={14} className="sh-animate-spin" /> : <Play size={14} className="cp-icon-run" />}
             Run
           </button>
           <button 
             onClick={() => runTests('submit')}
             disabled={isRunning || isSubmitting}
-            className="sh-bg-green-600 hover:sh-bg-green-500 sh-text-white sh-px-4 sh-py-1.5 sh-rounded sh-text-sm sh-flex sh-items-center sh-gap-2 sh-transition-colors"
+            className="cp-btn-submit"
           >
             {isSubmitting ? <RotateCcw size={14} className="sh-animate-spin" /> : <CloudLightning size={14} />}
             Submit
@@ -190,44 +190,43 @@ export const CodingPractice = () => {
       </div>
 
       {/* Main Workspace */}
-      <div className="sh-flex sh-flex-1 sh-overflow-hidden sh-p-2 sh-gap-2">
+      <div className="cp-workspace">
         
         {/* Left Panel: Description or Problem List */}
-        <div className="sh-w-1/2 lg:sh-w-[45%] sh-bg-[#1e1e1e] sh-rounded-md sh-border sh-border-[#333] sh-flex sh-flex-col sh-overflow-hidden">
-          <div className="sh-flex sh-items-center sh-bg-[#252526] sh-px-2 sh-border-b sh-border-[#333] sh-overflow-x-auto">
+        <div className="cp-left-panel">
+          <div className="cp-panel-header">
              <button 
                 onClick={() => setActiveLeftTab('description')}
-                className={cn("sh-px-4 sh-py-2 sh-text-sm sh-flex sh-items-center sh-gap-2 sh-border-t-2 sh-transition-colors", activeLeftTab === 'description' ? "sh-border-blue-500 sh-text-white sh-bg-[#1e1e1e]" : "sh-border-transparent sh-text-gray-400 hover:sh-text-gray-200")}
+                className={cn("cp-tab-btn", activeLeftTab === 'description' && "active")}
               >
-                <FileText size={14} className="sh-text-blue-400" /> Description
+                <FileText size={14} style={{ color: '#3b82f6' }} /> Description
              </button>
              <button 
-                className="sh-px-4 sh-py-2 sh-text-sm sh-flex sh-items-center sh-gap-2 sh-border-t-2 sh-border-transparent sh-text-gray-400 hover:sh-text-gray-200 sh-transition-colors"
+                className="cp-tab-btn"
               >
-                <Beaker size={14} className="sh-text-purple-400" /> Editorial
+                <Beaker size={14} style={{ color: '#a855f7' }} /> Editorial
              </button>
           </div>
           
-          <div className="sh-flex-1 sh-overflow-y-auto sh-p-5 code-description-content">
+          <div className="cp-panel-content code-description-content">
             {activeLeftTab === 'problems' ? (
                <div>
-                  <h2 className="sh-text-xl sh-font-bold sh-mb-4">Problem Set</h2>
-                  <div className="sh-flex sh-flex-col sh-gap-2">
+                  <h2 className="cp-problem-title" style={{ fontSize: '1.25rem' }}>Problem Set</h2>
+                  <div className="cp-problem-list">
                     {QUESTIONS.map(q => (
                       <div 
                         key={q.id}
                         onClick={() => handleSelectQuestion(q)}
                         className={cn(
-                          "sh-flex sh-justify-between sh-items-center sh-p-3 sh-rounded-md sh-cursor-pointer sh-transition-colors",
-                          selectedQuestion.id === q.id ? "sh-bg-[#2a2a2a] sh-border sh-border-[#444]" : "hover:sh-bg-[#2a2a2a] sh-border sh-border-transparent"
+                          "cp-problem-item",
+                          selectedQuestion.id === q.id && "active"
                         )}
                       >
-                        <span className="sh-font-medium">{q.id}. {q.title}</span>
+                        <span style={{ fontWeight: 500 }}>{q.id}. {q.title}</span>
                         <span className={cn(
-                          "sh-text-xs sh-px-2 sh-py-1 sh-rounded",
-                          q.difficulty === 'Easy' ? "sh-text-green-400 sh-bg-green-400/10" :
-                          q.difficulty === 'Medium' ? "sh-text-yellow-400 sh-bg-yellow-400/10" :
-                          "sh-text-red-400 sh-bg-red-400/10"
+                          q.difficulty === 'Easy' ? "cp-difficulty-easy" :
+                          q.difficulty === 'Medium' ? "cp-difficulty-medium" :
+                          "cp-difficulty-hard"
                         )}>
                           {q.difficulty}
                         </span>
@@ -237,41 +236,42 @@ export const CodingPractice = () => {
                </div>
             ) : (
               <div>
-                <h2 className="sh-text-2xl sh-font-bold sh-mb-2">{selectedQuestion.id}. {selectedQuestion.title}</h2>
-                <div className="sh-flex sh-items-center sh-gap-3 sh-mb-6">
+                <h2 className="cp-problem-title">{selectedQuestion.id}. {selectedQuestion.title}</h2>
+                <div className="cp-problem-meta">
                    <span className={cn(
-                      "sh-text-xs sh-px-2 sh-py-1 sh-rounded sh-font-medium",
-                      selectedQuestion.difficulty === 'Easy' ? "sh-text-green-400 sh-bg-green-400/10" :
-                      selectedQuestion.difficulty === 'Medium' ? "sh-text-yellow-400 sh-bg-yellow-400/10" :
-                      "sh-text-red-400 sh-bg-red-400/10"
+                      selectedQuestion.difficulty === 'Easy' ? "cp-difficulty-easy" :
+                      selectedQuestion.difficulty === 'Medium' ? "cp-difficulty-medium" :
+                      "cp-difficulty-hard"
                     )}>
                       {selectedQuestion.difficulty}
                     </span>
                 </div>
 
                 <div 
-                  className="sh-text-[15px] sh-leading-relaxed sh-text-gray-300 sh-mb-8 leetcode-html" 
+                  className="cp-description-html" 
                   dangerouslySetInnerHTML={{ __html: selectedQuestion.description }} 
                 />
 
-                <div className="sh-space-y-6 sh-mb-8">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                   {selectedQuestion.examples.map((ex, idx) => (
-                    <div key={idx}>
-                      <p className="sh-font-bold sh-mb-2 sh-text-white">Example {idx + 1}:</p>
-                      <div className="sh-bg-[#282828] sh-border-l-2 sh-border-gray-500 sh-p-3 sh-rounded-r-md sh-font-mono sh-text-sm sh-text-gray-300 sh-space-y-1">
-                        <div><strong className="sh-text-gray-400">Input:</strong> {ex.input}</div>
-                        <div><strong className="sh-text-gray-400">Output:</strong> {ex.output}</div>
-                        {ex.explanation && <div><strong className="sh-text-gray-400">Explanation:</strong> {ex.explanation}</div>}
+                    <div key={idx} className="cp-example-block">
+                      <p className="cp-example-title">Example {idx + 1}:</p>
+                      <div className="cp-example-content">
+                        <div><strong className="cp-example-label">Input:</strong> {ex.input}</div>
+                        <div><strong className="cp-example-label">Output:</strong> {ex.output}</div>
+                        {ex.explanation && <div><strong className="cp-example-label">Explanation:</strong> {ex.explanation}</div>}
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div>
-                  <p className="sh-font-bold sh-mb-2 sh-text-white">Constraints:</p>
-                  <ul className="sh-list-disc sh-list-inside sh-space-y-1 sh-text-sm sh-text-gray-300">
+                <div style={{ marginTop: '1.5rem' }}>
+                  <p className="cp-example-title" style={{ fontSize: '0.875rem' }}>Constraints:</p>
+                  <ul className="cp-constraints-list">
                     {selectedQuestion.constraints.map((c, i) => (
-                      <li key={i}><code className="sh-bg-[#282828] sh-px-1.5 sh-py-0.5 sh-rounded sh-text-gray-200">{c}</code></li>
+                      <li key={i} className="cp-constraint-item">
+                        <code>{c}</code>
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -281,31 +281,36 @@ export const CodingPractice = () => {
         </div>
 
         {/* Right Panel: Editor & Console */}
-        <div className="sh-w-1/2 lg:sh-w-[55%] sh-flex sh-flex-col sh-gap-2">
+        <div className="cp-right-panel">
           
           {/* Editor */}
-          <div className="sh-flex-1 sh-bg-[#1e1e1e] sh-rounded-md sh-border sh-border-[#333] sh-flex sh-flex-col sh-overflow-hidden">
-             <div className="sh-flex sh-items-center sh-justify-between sh-bg-[#252526] sh-px-4 sh-py-1.5 sh-border-b sh-border-[#333]">
-                <div className="sh-flex sh-items-center sh-gap-2">
-                   <Code size={14} className="sh-text-green-500" />
-                   <span className="sh-text-sm sh-font-medium sh-text-gray-300">Code</span>
+          <div className={cn("cp-editor-container", (isRunning || isSubmitting) && "compiling")}>
+             <div className="cp-editor-header">
+                <div className="cp-editor-title">
+                   <Code size={14} style={{ color: '#22c55e' }} />
+                   <span>Code</span>
                 </div>
-                <div className="sh-flex sh-items-center sh-gap-2">
-                   <select className="sh-bg-[#333] sh-border sh-border-[#444] sh-text-xs sh-text-gray-200 sh-px-2 sh-py-1 sh-rounded focus:sh-outline-none">
+                <div className="cp-editor-actions">
+                   <select className="cp-lang-select">
                      <option>JavaScript</option>
                      <option>Python</option>
                      <option>Java</option>
                      <option>C++</option>
                    </select>
-                   <button className="sh-p-1 sh-text-gray-400 hover:sh-text-white"><Settings size={14} /></button>
-                   <button className="sh-p-1 sh-text-gray-400 hover:sh-text-white"><Maximize2 size={14} /></button>
+                   <button className="cp-icon-btn"><Settings size={14} /></button>
+                   <button className="cp-icon-btn"><Maximize2 size={14} /></button>
                 </div>
              </div>
-             <div className="sh-flex-1 sh-relative sh-flex">
-                {/* Fake Line Numbers */}
-                <div className="sh-w-10 sh-bg-[#1e1e1e] sh-border-r sh-border-[#333] sh-text-right sh-py-3 sh-pr-2 sh-text-[#858585] sh-font-mono sh-text-[13px] sh-select-none sh-flex sh-flex-col">
+             <div className="cp-editor-body">
+                {/* Scroll-locked Line Numbers */}
+                <div ref={lineNumbersRef} className="cp-line-numbers">
                   {code.split('\n').map((_, i) => (
-                    <div key={i} style={{ lineHeight: '1.5' }}>{i + 1}</div>
+                    <div 
+                      key={i} 
+                      className={cn("cp-line-number", activeLine === i && "active")}
+                    >
+                      {i + 1}
+                    </div>
                   ))}
                 </div>
                 <textarea
@@ -313,41 +318,54 @@ export const CodingPractice = () => {
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="sh-flex-1 sh-w-full sh-h-full sh-p-3 sh-bg-[#1e1e1e] sh-text-[#d4d4d4] sh-font-mono sh-text-[13px] sh-resize-none focus:sh-outline-none"
+                  onScroll={handleScroll}
+                  onKeyUp={updateActiveLine}
+                  onMouseUp={updateActiveLine}
+                  onFocus={updateActiveLine}
+                  className="cp-textarea"
                   spellCheck={false}
-                  style={{ lineHeight: '1.5', tabSize: 4 }}
                 />
              </div>
           </div>
 
           {/* Console / Testcases */}
-          <div className="sh-h-64 sh-bg-[#1e1e1e] sh-rounded-md sh-border sh-border-[#333] sh-flex sh-flex-col sh-overflow-hidden">
-             <div className="sh-flex sh-items-center sh-bg-[#252526] sh-px-2 sh-border-b sh-border-[#333]">
+          <div className={cn(
+            "cp-console-container",
+            testResults && (testResults.passed === testResults.total ? "success" : "error")
+          )}>
+             <div className="cp-panel-header">
                 <button 
                   onClick={() => setActiveBottomTab('testcase')}
-                  className={cn("sh-px-4 sh-py-2 sh-text-sm sh-flex sh-items-center sh-gap-2 sh-transition-colors sh-border-t-2", activeBottomTab === 'testcase' ? "sh-text-white sh-bg-[#1e1e1e] sh-border-gray-500" : "sh-text-gray-400 hover:sh-text-gray-200 sh-border-transparent")}
+                  className={cn(
+                    "cp-tab-btn", 
+                    activeBottomTab === 'testcase' && "active"
+                  )}
                 >
                    <TerminalSquare size={14} /> Testcases
                 </button>
                 <button 
                   onClick={() => setActiveBottomTab('result')}
-                  className={cn("sh-px-4 sh-py-2 sh-text-sm sh-flex sh-items-center sh-gap-2 sh-transition-colors sh-border-t-2", activeBottomTab === 'result' ? "sh-text-white sh-bg-[#1e1e1e] sh-border-green-500" : "sh-text-gray-400 hover:sh-text-gray-200 sh-border-transparent")}
+                  className={cn(
+                    "cp-tab-btn", 
+                    activeBottomTab === 'result' && "active",
+                    activeBottomTab === 'result' && testResults && (testResults.passed === testResults.total ? "active-result" : "active-fail")
+                  )}
                 >
                    <CheckCircle size={14} className={testResults?.passed === testResults?.total ? "sh-text-green-500" : (testResults ? "sh-text-red-500" : "")} /> Test Result
                 </button>
              </div>
              
-             <div className="sh-flex-1 sh-overflow-y-auto sh-p-4">
+             <div className="cp-panel-content">
                 {activeBottomTab === 'testcase' && (
-                  <div className="sh-flex sh-flex-col sh-h-full">
-                    <div className="sh-flex sh-gap-2 sh-mb-4">
+                  <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+                    <div className="cp-case-nav">
                       {selectedQuestion.examples.map((_, idx) => (
                         <button
                           key={idx}
                           onClick={() => setActiveTestCase(idx)}
                           className={cn(
-                            "sh-px-3 sh-py-1.5 sh-rounded sh-text-sm sh-font-medium sh-transition-colors",
-                            activeTestCase === idx ? "sh-bg-[#3e3e42] sh-text-white" : "sh-bg-[#2d2d2d] sh-text-gray-400 hover:sh-bg-[#3d3d3d]"
+                            "cp-case-btn",
+                            activeTestCase === idx ? "active" : "inactive"
                           )}
                         >
                           Case {idx + 1}
@@ -355,13 +373,13 @@ export const CodingPractice = () => {
                       ))}
                     </div>
                     
-                    <div className="sh-flex-1">
+                    <div style={{ flex: 1 }}>
                       {selectedQuestion.examples[activeTestCase] && (
-                        <div className="sh-space-y-4">
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                            {selectedQuestion.examples[activeTestCase].input.split(', ').map((inp, i) => (
-                             <div key={i}>
-                                <div className="sh-text-xs sh-text-gray-400 sh-mb-1">{inp.split(' = ')[0]} =</div>
-                                <div className="sh-bg-[#282828] sh-p-2 sh-rounded sh-font-mono sh-text-sm sh-text-gray-300">
+                             <div key={i} className="cp-io-group">
+                                <div className="cp-io-label">{inp.split(' = ')[0]} =</div>
+                                <div className="cp-io-value">
                                   {inp.split(' = ')[1]}
                                 </div>
                              </div>
@@ -373,15 +391,15 @@ export const CodingPractice = () => {
                 )}
 
                 {activeBottomTab === 'result' && (
-                  <div className="sh-h-full">
+                  <div style={{ height: '100%' }}>
                     {!testResults && !isRunning && !isSubmitting && (
-                      <div className="sh-h-full sh-flex sh-items-center sh-justify-center sh-text-gray-500 sh-text-sm">
+                      <div className="cp-empty-state">
                         You must run your code first
                       </div>
                     )}
 
                     {(isRunning || isSubmitting) && (
-                      <div className="sh-h-full sh-flex sh-items-center sh-justify-center sh-text-gray-400 sh-gap-3">
+                      <div className="cp-loading-state">
                         <RotateCcw className="sh-animate-spin" size={20} />
                         <span>{isSubmitting ? 'Judging...' : 'Running...'}</span>
                       </div>
@@ -390,24 +408,24 @@ export const CodingPractice = () => {
                     {testResults && !isRunning && !isSubmitting && (
                       <div>
                          <h3 className={cn(
-                           "sh-text-2xl sh-font-bold sh-mb-4",
-                           testResults.passed === testResults.total ? "sh-text-green-500" : "sh-text-red-500"
+                           "cp-status-text",
+                           testResults.passed === testResults.total ? "cp-text-green" : "cp-text-red"
                          )}>
                            {testResults.passed === testResults.total ? "Accepted" : "Wrong Answer"}
                          </h3>
 
                          {testResults.type === 'run' && (
-                           <div className="sh-flex sh-gap-2 sh-mb-4">
+                           <div className="cp-case-nav">
                              {testResults.tests.map((test, idx) => (
                                <button
                                  key={idx}
                                  onClick={() => setActiveTestCase(idx)}
                                  className={cn(
-                                   "sh-px-3 sh-py-1.5 sh-rounded sh-text-sm sh-font-medium sh-flex sh-items-center sh-gap-2",
-                                   activeTestCase === idx ? "sh-bg-[#3e3e42] sh-text-white" : "sh-bg-[#2d2d2d] sh-text-gray-400",
+                                   "cp-case-btn",
+                                   activeTestCase === idx ? "active" : "inactive"
                                  )}
                                >
-                                 <div className={cn("sh-w-1.5 sh-h-1.5 sh-rounded-full", test.status === 'pass' ? "sh-bg-green-500" : "sh-bg-red-500")} />
+                                 <div className={test.status === 'pass' ? "cp-case-dot-pass" : "cp-case-dot-fail"} />
                                  Case {idx + 1}
                                </button>
                              ))}
@@ -415,14 +433,14 @@ export const CodingPractice = () => {
                          )}
                          
                          {testResults.type === 'submit' && (
-                           <div className="sh-bg-[#282828] sh-p-4 sh-rounded-md sh-mb-4">
-                              <div className="sh-text-gray-300 sh-mb-2">
-                                <span className="sh-text-gray-500">Test Cases Passed: </span>
-                                <strong className="sh-text-white">{testResults.passed}</strong> / {testResults.total}
+                           <div className="cp-submit-stats">
+                              <div style={{ color: '#d1d5db', marginBottom: '0.5rem' }}>
+                                <span style={{ color: '#6b7280' }}>Test Cases Passed: </span>
+                                <strong style={{ color: 'white' }}>{testResults.passed}</strong> / {testResults.total}
                               </div>
-                              <div className="sh-w-full sh-bg-[#333] sh-h-2 sh-rounded-full sh-overflow-hidden">
+                              <div className="cp-progress-bg">
                                 <div 
-                                  className={cn("sh-h-full", testResults.passed === testResults.total ? "sh-bg-green-500" : "sh-bg-red-500")} 
+                                  className={cn("cp-progress-bar", testResults.passed === testResults.total ? "cp-progress-pass" : "cp-progress-fail")} 
                                   style={{ width: `${(testResults.passed / testResults.total) * 100}%` }}
                                 />
                               </div>
@@ -430,21 +448,21 @@ export const CodingPractice = () => {
                          )}
 
                          {testResults.type === 'run' && selectedQuestion.examples[activeTestCase] && (
-                           <div className="sh-space-y-4">
+                           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                               {testResults.tests[activeTestCase]?.status === 'fail' && (
-                                <div className="sh-bg-red-500/10 sh-border sh-border-red-500/20 sh-p-3 sh-rounded sh-text-red-400 sh-text-sm">
+                                <div className="cp-error-msg">
                                   {testResults.tests[activeTestCase].stdout}
                                 </div>
                               )}
-                              <div>
-                                <div className="sh-text-xs sh-text-gray-400 sh-mb-1">Input</div>
-                                <div className="sh-bg-[#282828] sh-p-2 sh-rounded sh-font-mono sh-text-sm sh-text-gray-300">
+                              <div className="cp-io-group">
+                                <div className="cp-io-label">Input</div>
+                                <div className="cp-io-value">
                                   {selectedQuestion.examples[activeTestCase].input}
                                 </div>
                               </div>
-                              <div>
-                                <div className="sh-text-xs sh-text-gray-400 sh-mb-1">Expected Output</div>
-                                <div className="sh-bg-[#282828] sh-p-2 sh-rounded sh-font-mono sh-text-sm sh-text-gray-300">
+                              <div className="cp-io-group">
+                                <div className="cp-io-label">Expected Output</div>
+                                <div className="cp-io-value">
                                   {selectedQuestion.examples[activeTestCase].output}
                                 </div>
                               </div>
@@ -459,7 +477,6 @@ export const CodingPractice = () => {
 
         </div>
       </div>
-      
     </div>
   );
 };

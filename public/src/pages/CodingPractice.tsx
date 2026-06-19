@@ -58,27 +58,633 @@ const QUESTIONS = [
 // Predefined code templates per language for all mock questions
 const TEMPLATES: Record<number, Record<SupportedLanguage, string>> = {
   1: {
-    C: `#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <stdbool.h>\n\n/**\n * Note: The returned array must be malloced, assume caller calls free().\n */\nint* twoSum(int* nums, int numsSize, int target, int* returnSize) {\n    int* result = (int*)malloc(2 * sizeof(int));\n    for (int i = 0; i < numsSize; i++) {\n        for (int j = i + 1; j < numsSize; j++) {\n            if (nums[i] + nums[j] == target) {\n                result[0] = i;\n                result[1] = j;\n                *returnSize = 2;\n                return result;\n            }\n        }\n    }\n    *returnSize = 0;\n    return NULL;\n}`,
-    'C++': `#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        for (int i = 0; i < nums.size(); i++) {\n            for (int j = i + 1; j < nums.size(); j++) {\n                if (nums[i] + nums[j] == target) {\n                    return {i, j};\n                }\n            }\n        }\n        return {};\n    }\n};`,
-    Java: `import java.util.*;\n\nclass Solution {\n    public int[] twoSum(int[] nums, int target) {\n        for (int i = 0; i < nums.length; i++) {\n            for (int j = i + 1; j < nums.length; j++) {\n                if (nums[i] + nums[j] == target) {\n                    return new int[]{i, j};\n                }\n            }\n        }\n        return new int[]{};\n    }\n}`,
-    Python: `from typing import List\n\nclass Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        for i in range(len(nums)):\n            for j in range(i + 1, len(nums)):\n                if nums[i] + nums[j] == target:\n                    return [i, j]\n        return []`,
-    JavaScript: `/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number[]}\n */\nvar twoSum = function(nums, target) {\n    for (let i = 0; i < nums.length; i++) {\n        for (let j = i + 1; j < nums.length; j++) {\n            if (nums[i] + nums[j] === target) {\n                return [i, j];\n            }\n        }\n    }\n    return [];\n};`
+    C: `#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <stdbool.h>\n\n/**\n * Note: The returned array must be malloced, assume caller calls free().\n */\nint* twoSum(int* nums, int numsSize, int target, int* returnSize) {\n    // Write your C code here\n    \n}`,
+    'C++': `#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        // Write your C++ code here\n        \n    }\n};`,
+    Java: `import java.util.*;\n\nclass Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Write your Java code here\n        \n    }\n}`,
+    Python: `from typing import List\n\nclass Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        # Write your Python code here\n        pass`,
+    JavaScript: `/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number[]}\n */\nvar twoSum = function(nums, target) {\n    // Write your JavaScript code here\n    \n};`
   },
   2: {
-    C: `#include <stdio.h>\n#include <string.h>\n\nvoid reverseString(char* s, int sSize) {\n    for (int i = 0; i < sSize / 2; i++) {\n        char temp = s[i];\n        s[i] = s[sSize - 1 - i];\n        s[sSize - 1 - i] = temp;\n    }\n}`,
-    'C++': `#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nclass Solution {\npublic:\n    void reverseString(vector<char>& s) {\n        int n = s.size();\n        for (int i = 0; i < n / 2; i++) {\n            char temp = s[i];\n            s[i] = s[n - 1 - i];\n            s[n - 1 - i] = temp;\n        }\n    }\n};`,
-    Java: `import java.util.*;\n\nclass Solution {\n    public void reverseString(char[] s) {\n        int n = s.length;\n        for (int i = 0; i < n / 2; i++) {\n            char temp = s[i];\n            s[i] = s[n - 1 - i];\n            s[n - 1 - i] = temp;\n        }\n    }\n}`,
-    Python: `from typing import List\n\nclass Solution:\n    def reverseString(self, s: List[str]) -> None:\n        """\n        Do not return anything, modify s in-place instead.\n        """\n        n = len(s)\n        for i in range(n // 2):\n            temp = s[i]\n            s[i] = s[n - 1 - i]\n            s[n - 1 - i] = temp`,
-    JavaScript: `/**\n * @param {character[]} s\n * @return {void} Do not return anything, modify s in-place instead.\n */\nvar reverseString = function(s) {\n    let n = s.length;\n    for (let i = 0; i < n / 2; i++) {\n        let temp = s[i];\n        s[i] = s[n - 1 - i];\n        s[n - 1 - i] = temp;\n    }\n};`
+    C: `#include <stdio.h>\n#include <string.h>\n\nvoid reverseString(char* s, int sSize) {\n    // Write your C code here\n    \n}`,
+    'C++': `#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nclass Solution {\npublic:\n    void reverseString(vector<char>& s) {\n        // Write your C++ code here\n        \n    }\n};`,
+    Java: `import java.util.*;\n\nclass Solution {\n    public void reverseString(char[] s) {\n        // Write your Java code here\n        \n    }\n}`,
+    Python: `from typing import List\n\nclass Solution:\n    def reverseString(self, s: List[str]) -> None:\n        """\n        Do not return anything, modify s in-place instead.\n        """\n        # Write your Python code here\n        pass`,
+    JavaScript: `/**\n * @param {character[]} s\n * @return {void} Do not return anything, modify s in-place instead.\n */\nvar reverseString = function(s) {\n    // Write your JavaScript code here\n    \n};`
   },
   3: {
-    C: `#include <stdio.h>\n#include <string.h>\n#include <stdbool.h>\n#include <ctype.h>\n\nbool isPalindrome(char* s) {\n    int left = 0;\n    int right = strlen(s) - 1;\n    while (left < right) {\n        while (left < right && !isalnum(s[left])) left++;\n        while (left < right && !isalnum(s[right])) right--;\n        if (tolower(s[left]) != tolower(s[right])) return false;\n        left++;\n        right--;\n    }\n    return true;\n}`,
-    'C++': `#include <iostream>\n#include <string>\n#include <cctype>\n\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isPalindrome(string s) {\n        int left = 0;\n        int right = s.length() - 1;\n        while (left < right) {\n            while (left < right && !isalnum(s[left])) left++;\n            while (left < right && !isalnum(s[right])) right--;\n            if (tolower(s[left]) != tolower(s[right])) return false;\n            left++;\n            right--;\n        }\n        return true;\n    }\n};`,
-    Java: `import java.util.*;\n\nclass Solution {\n    public boolean isPalindrome(String s) {\n        int left = 0;\n        int right = s.length() - 1;\n        while (left < right) {\n            while (left < right && !Character.isLetterOrDigit(s.charAt(left))) left++;\n            while (left < right && !Character.isLetterOrDigit(s.charAt(right))) right--;\n            if (Character.toLowerCase(s.charAt(left)) != Character.toLowerCase(s.charAt(right))) return false;\n            left++;\n            right--;\n        }\n        return true;\n    }\n}`,
-    Python: `class Solution:\n    def isPalindrome(self, s: str) -> bool:\n        clean_s = [c.lower() for c in s if c.isalnum()]\n        return clean_s == clean_s[::-1]`,
-    JavaScript: `/**\n * @param {string} s\n * @return {boolean}\n */\nvar isPalindrome = function(s) {\n    let left = 0;\n    let right = s.length - 1;\n    while (left < right) {\n        while (left < right && !/[a-zA-Z0-9]/.test(s[left])) left++;\n        while (left < right && !/[a-zA-Z0-9]/.test(s[right])) right--;\n        if (s[left].toLowerCase() !== s[right].toLowerCase()) return false;\n        left++;\n        right--;\n    }\n    return true;\n};`
+    C: `#include <stdio.h>\n#include <string.h>\n#include <stdbool.h>\n#include <ctype.h>\n\nbool isPalindrome(char* s) {\n    // Write your C code here\n    \n}`,
+    'C++': `#include <iostream>\n#include <string>\n#include <cctype>\n\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isPalindrome(string s) {\n        // Write your C++ code here\n        \n    }\n};`,
+    Java: `import java.util.*;\n\nclass Solution {\n    public boolean isPalindrome(String s) {\n        // Write your Java code here\n        \n    }\n}`,
+    Python: `class Solution:\n    def isPalindrome(self, s: str) -> bool:\n        # Write your Python code here\n        pass`,
+    JavaScript: `/**\n * @param {string} s\n * @return {boolean}\n */\nvar isPalindrome = function(s) {\n    // Write your JavaScript code here\n    \n};`
   }
 };
+
+// Library Polyfills injected into browser sandbox
+const POLYFILLS = `
+// C++ Iterator & Global Algorithm Helpers
+class CppIterator {
+  constructor(container, index) {
+    this.container = container;
+    this.index = index;
+  }
+}
+
+function sort(start, end, comp) {
+  if (start instanceof CppIterator && end instanceof CppIterator) {
+    const arr = start.container;
+    const sub = arr.slice(start.index, end.index);
+    if (comp) {
+      sub.sort((a, b) => {
+        const res = comp(a, b);
+        return typeof res === 'boolean' ? (res ? -1 : 1) : res;
+      });
+    } else {
+      sub.sort((a, b) => a - b);
+    }
+    for (let i = 0; i < sub.length; i++) {
+      arr[start.index + i] = sub[i];
+    }
+  } else if (Array.isArray(start)) {
+    if (end) start.sort(end);
+    else start.sort((a, b) => a - b);
+  }
+}
+
+function reverse(start, end) {
+  if (start instanceof CppIterator && end instanceof CppIterator) {
+    const arr = start.container;
+    const sub = arr.slice(start.index, end.index).reverse();
+    for (let i = 0; i < sub.length; i++) {
+      arr[start.index + i] = sub[i];
+    }
+  } else if (Array.isArray(start)) {
+    start.reverse();
+  }
+}
+
+// C++ vector Class
+class Vector extends Array {
+  constructor(...args) {
+    if (args.length === 1 && typeof args[0] === 'number') {
+      super(args[0]);
+      this.fill(0);
+    } else if (args.length === 2 && typeof args[0] === 'number') {
+      super(args[0]);
+      this.fill(args[1]);
+    } else {
+      super(...args);
+    }
+  }
+  size() { return this.length; }
+  empty() { return this.length === 0; }
+  push_back(val) { this.push(val); }
+  pop_back() { return this.pop(); }
+  clear() { this.length = 0; }
+  front() { return this[0]; }
+  back() { return this[this.length - 1]; }
+  begin() { return new CppIterator(this, 0); }
+  end() { return new CppIterator(this, this.length); }
+  assign(n, val) {
+    this.length = n;
+    this.fill(val);
+  }
+  resize(n, val = 0) {
+    const oldLen = this.length;
+    this.length = n;
+    if (n > oldLen) {
+      this.fill(val, oldLen, n);
+    }
+  }
+}
+const vector = Vector;
+
+// C++ pair Class
+class pair {
+  constructor(first, second) {
+    this.first = first;
+    this.second = second;
+  }
+}
+function make_pair(first, second) {
+  return new pair(first, second);
+}
+
+// C++ & Java Map Helper (with bracket access proxy)
+class CppMap {
+  constructor() {
+    this._data = new Map();
+    return new Proxy(this, {
+      get(target, prop) {
+        if (prop in target || typeof prop === 'symbol') {
+          const value = target[prop];
+          if (typeof value === 'function') {
+            return value.bind(target);
+          }
+          return value;
+        }
+        const key = String(prop);
+        if (!target._data.has(key)) {
+          target._data.set(key, 0);
+        }
+        return target._data.get(key);
+      },
+      set(target, prop, value) {
+        if (prop in target) {
+          target[prop] = value;
+        } else {
+          target._data.set(String(prop), value);
+        }
+        return true;
+      }
+    });
+  }
+  size() { return this._data.size; }
+  empty() { return this._data.size === 0; }
+  isEmpty() { return this.empty(); }
+  clear() { this._data.clear(); }
+  count(key) { return this._data.has(String(key)) ? 1 : 0; }
+  contains(key) { return this._data.has(String(key)); }
+  containsKey(key) { return this._data.has(String(key)); }
+  erase(key) { return this._data.delete(String(key)); }
+  put(key, val) { this._data.set(String(key), val); return val; }
+  get(key) { return this._data.has(String(key)) ? this._data.get(String(key)) : null; }
+  getOrDefault(key, defVal) { return this._data.has(String(key)) ? this._data.get(String(key)) : defVal; }
+}
+const unordered_map = CppMap;
+const map = CppMap;
+class HashMap extends CppMap {}
+
+// C++ & Java Set Helper
+class CppSet {
+  constructor() {
+    this._data = new Set();
+  }
+  size() { return this._data.size; }
+  empty() { return this._data.size === 0; }
+  isEmpty() { return this.empty(); }
+  clear() { this._data.clear(); }
+  count(val) { return this._data.has(val) ? 1 : 0; }
+  contains(val) { return this._data.has(val); }
+  insert(val) { this._data.add(val); }
+  add(val) { this._data.add(val); return true; }
+  erase(val) { return this._data.delete(val); }
+  remove(val) { return this._data.delete(val); }
+}
+const unordered_set = CppSet;
+const set = CppSet;
+class HashSet extends CppSet {}
+
+// C++ & Java Stack Helper
+class CppStack {
+  constructor() {
+    this._data = [];
+  }
+  size() { return this._data.length; }
+  empty() { return this._data.length === 0; }
+  isEmpty() { return this.empty(); }
+  push(val) { this._data.push(val); }
+  pop() { return this._data.pop(); }
+  top() { return this._data[this._data.length - 1]; }
+  peek() { return this.top(); }
+}
+const stack = CppStack;
+class Stack extends CppStack {}
+
+// C++ & Java Queue Helper
+class CppQueue {
+  constructor() {
+    this._data = [];
+  }
+  size() { return this._data.length; }
+  empty() { return this._data.length === 0; }
+  isEmpty() { return this.empty(); }
+  push(val) { this._data.push(val); }
+  pop() { return this._data.shift(); }
+  front() { return this._data[0]; }
+  back() { return this._data[this._data.length - 1]; }
+  add(val) { this.push(val); return true; }
+  offer(val) { this.push(val); return true; }
+  poll() { return this.pop(); }
+  peek() { return this.front(); }
+}
+const queue = CppQueue;
+class Queue extends CppQueue {}
+class LinkedList extends CppQueue {}
+
+// PriorityQueue helper (Java is Min-Heap by default, C++ is Max-Heap by default)
+class PriorityQueue {
+  constructor(comparator) {
+    this._data = [];
+    this._comparator = comparator || ((a, b) => a - b);
+  }
+  size() { return this._data.length; }
+  empty() { return this._data.length === 0; }
+  isEmpty() { return this.empty(); }
+  push(val) {
+    this._data.push(val);
+    this._up(this._data.length - 1);
+  }
+  add(val) { this.push(val); return true; }
+  offer(val) { this.push(val); return true; }
+  pop() {
+    if (this.empty()) return null;
+    const top = this._data[0];
+    const bottom = this._data.pop();
+    if (!this.empty()) {
+      this._data[0] = bottom;
+      this._down(0);
+    }
+    return top;
+  }
+  poll() { return this.pop(); }
+  top() { return this._data[0]; }
+  peek() { return this.top(); }
+  _up(i) {
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (this._comparator(this._data[i], this._data[p]) < 0) {
+        this._swap(i, p);
+        i = p;
+      } else {
+        break;
+      }
+    }
+  }
+  _down(i) {
+    const len = this._data.length;
+    while ((i << 1) + 1 < len) {
+      let child = (i << 1) + 1;
+      if (child + 1 < len && this._comparator(this._data[child + 1], this._data[child]) < 0) {
+        child++;
+      }
+      if (this._comparator(this._data[child], this._data[i]) < 0) {
+        this._swap(i, child);
+        i = child;
+      } else {
+        break;
+      }
+    }
+  }
+  _swap(i, j) {
+    const tmp = this._data[i];
+    this._data[i] = this._data[j];
+    this._data[j] = tmp;
+  }
+}
+class CppPriorityQueue extends PriorityQueue {
+  constructor(comp) {
+    super(comp || ((a, b) => b - a));
+  }
+}
+const priority_queue = CppPriorityQueue;
+
+// Java Arrays Helper
+const Arrays = {
+  sort(arr, start, end, comp) {
+    if (typeof start === 'function') {
+      arr.sort(start);
+    } else if (typeof start === 'number' && typeof end === 'number') {
+      const sub = arr.slice(start, end);
+      if (comp) sub.sort(comp);
+      else sub.sort((a, b) => a - b);
+      for (let i = 0; i < sub.length; i++) arr[start + i] = sub[i];
+    } else {
+      arr.sort((a, b) => a - b);
+    }
+  },
+  fill(arr, start, end, val) {
+    if (typeof end === 'undefined') {
+      arr.fill(start);
+    } else {
+      arr.fill(val, start, end);
+    }
+  },
+  toString(arr) {
+    return JSON.stringify(arr);
+  }
+};
+
+// C Library Helpers
+function strlen(str) { return str.length; }
+function strcmp(s1, s2) { return s1 === s2 ? 0 : (s1 < s2 ? -1 : 1); }
+function strcpy(dest, src) {
+  if (Array.isArray(dest)) {
+    dest.length = 0;
+    for (let i = 0; i < src.length; i++) dest.push(src[i]);
+    return dest;
+  }
+  return src;
+}
+function tolower(c) { return typeof c === 'string' ? c.toLowerCase() : String.fromCharCode(c).toLowerCase(); }
+function toupper(c) { return typeof c === 'string' ? c.toUpperCase() : String.fromCharCode(c).toUpperCase(); }
+function isalnum(c) {
+  const char = typeof c === 'string' ? c : String.fromCharCode(c);
+  return /[a-zA-Z0-9]/.test(char);
+}
+function isalpha(c) {
+  const char = typeof c === 'string' ? c : String.fromCharCode(c);
+  return /[a-zA-Z]/.test(char);
+}
+function isdigit(c) {
+  const char = typeof c === 'string' ? c : String.fromCharCode(c);
+  return /[0-9]/.test(char);
+}
+function malloc(size) { return []; }
+function calloc(num, size) { return new Array(num).fill(0); }
+function free(ptr) {}
+
+// Python Global Functions & Polyfills
+function len(x) {
+  return x.length !== undefined ? x.length : (x.size !== undefined ? (typeof x.size === 'function' ? x.size() : x.size) : 0);
+}
+function range(start, stop, step = 1) {
+  if (typeof stop === 'undefined') {
+    stop = start;
+    start = 0;
+  }
+  const arr = [];
+  for (let i = start; (step > 0 ? i < stop : i > stop); i += step) {
+    arr.push(i);
+  }
+  return arr;
+}
+function list(iterable) { return Array.from(iterable); }
+function abs(x) { return Math.abs(x); }
+function min(...args) {
+  if (args.length === 1 && Array.isArray(args[0])) return Math.min(...args[0]);
+  return Math.min(...args);
+}
+function max(...args) {
+  if (args.length === 1 && Array.isArray(args[0])) return Math.max(...args[0]);
+  return Math.max(...args);
+}
+function py_min(...args) { return min(...args); }
+function py_max(...args) { return max(...args); }
+
+// Extend Array prototypes for Python list-like methods in sandbox
+if (!Array.prototype.append) {
+  Object.defineProperty(Array.prototype, 'append', {
+    value: function(val) { this.push(val); },
+    writable: true,
+    configurable: true
+  });
+}
+if (!Array.prototype.insert) {
+  Object.defineProperty(Array.prototype, 'insert', {
+    value: function(index, item) { this.splice(index, 0, item); },
+    writable: true,
+    configurable: true
+  });
+}
+if (!Array.prototype.extend) {
+  Object.defineProperty(Array.prototype, 'extend', {
+    value: function(other) { this.push(...other); },
+    writable: true,
+    configurable: true
+  });
+}
+if (!Array.prototype.remove) {
+  Object.defineProperty(Array.prototype, 'remove', {
+    value: function(item) {
+      const idx = this.indexOf(item);
+      if (idx !== -1) this.splice(idx, 1);
+    },
+    writable: true,
+    configurable: true
+  });
+}
+if (!Array.prototype.count) {
+  Object.defineProperty(Array.prototype, 'count', {
+    value: function(item) { return this.filter(x => x === item).length; },
+    writable: true,
+    configurable: true
+  });
+}
+
+// Extend Object prototype for Python-dict methods using Object.defineProperty (non-enumerable)
+if (!Object.prototype.get) {
+  Object.defineProperty(Object.prototype, 'get', {
+    value: function(key, defaultValue = null) {
+      return this[key] !== undefined ? this[key] : defaultValue;
+    },
+    writable: true,
+    configurable: true
+  });
+}
+if (!Object.prototype.keys) {
+  Object.defineProperty(Object.prototype, 'keys', {
+    value: function() { return Object.keys(this); },
+    writable: true,
+    configurable: true
+  });
+}
+if (!Object.prototype.values) {
+  Object.defineProperty(Object.prototype, 'values', {
+    value: function() { return Object.values(this); },
+    writable: true,
+    configurable: true
+  });
+}
+if (!Object.prototype.items) {
+  Object.defineProperty(Object.prototype, 'items', {
+    value: function() { return Object.entries(this); },
+    writable: true,
+    configurable: true
+  });
+}
+
+// Python defaultdict & Counter
+class defaultdict {
+  constructor(defaultFactory) {
+    this._factory = defaultFactory;
+    return new Proxy(this, {
+      get(target, prop) {
+        if (prop in target || typeof prop === 'symbol') {
+          const value = target[prop];
+          if (typeof value === 'function') return value.bind(target);
+          return value;
+        }
+        if (!Object.prototype.hasOwnProperty.call(target, prop)) {
+          target[prop] = target._factory();
+        }
+        return target[prop];
+      },
+      set(target, prop, value) {
+        target[prop] = value;
+        return true;
+      }
+    });
+  }
+}
+class Counter extends defaultdict {
+  constructor(iterable) {
+    super(() => 0);
+    if (iterable) {
+      for (const item of iterable) {
+        this[item]++;
+      }
+    }
+  }
+  most_common(n) {
+    const items = [];
+    for (const k in this) {
+      if (Object.prototype.hasOwnProperty.call(this, k) && k !== '_factory') {
+        items.push([k, this[k]]);
+      }
+    }
+    items.sort((a, b) => b[1] - a[1]);
+    return n ? items.slice(0, n) : items;
+  }
+}
+
+class PythonDeque extends CppQueue {
+  append(val) { this.push(val); }
+  appendleft(val) { this._data.unshift(val); }
+  pop() { return this._data.pop(); }
+  popleft() { return this._data.shift(); }
+}
+const deque = PythonDeque;
+
+// Python heapq Direct Array Operations
+const heapq = {
+  heappush(heap, item) {
+    heap.push(item);
+    let pos = heap.length - 1;
+    while (pos > 0) {
+      const parentpos = (pos - 1) >> 1;
+      const parent = heap[parentpos];
+      if (item < parent) {
+        heap[pos] = parent;
+        pos = parentpos;
+      } else {
+        break;
+      }
+    }
+    heap[pos] = item;
+  },
+  heappop(heap) {
+    if (heap.length === 0) return null;
+    const lastelt = heap.pop();
+    if (heap.length > 0) {
+      const returnitem = heap[0];
+      heap[0] = lastelt;
+      let pos = 0;
+      const endpos = heap.length;
+      const startpos = pos;
+      const newitem = lastelt;
+      let childpos = (pos << 1) + 1;
+      while (childpos < endpos) {
+        const rightpos = childpos + 1;
+        if (rightpos < endpos && !(heap[childpos] < heap[rightpos])) {
+          childpos = rightpos;
+        }
+        heap[pos] = heap[childpos];
+        pos = childpos;
+        childpos = (pos << 1) + 1;
+      }
+      heap[pos] = newitem;
+      let p = pos;
+      let item = newitem;
+      while (p > startpos) {
+        const parentpos = (p - 1) >> 1;
+        const parent = heap[parentpos];
+        if (item < parent) {
+          heap[p] = parent;
+          p = parentpos;
+        } else {
+          break;
+        }
+      }
+      heap[p] = item;
+      return returnitem;
+    }
+    return lastelt;
+  },
+  heapify(heap) {
+    const n = heap.length;
+    for (let i = (n >> 1) - 1; i >= 0; i--) {
+      let pos = i;
+      const endpos = heap.length;
+      const startpos = pos;
+      const newitem = heap[pos];
+      let childpos = (pos << 1) + 1;
+      while (childpos < endpos) {
+        const rightpos = childpos + 1;
+        if (rightpos < endpos && !(heap[childpos] < heap[rightpos])) {
+          childpos = rightpos;
+        }
+        heap[pos] = heap[childpos];
+        pos = childpos;
+        childpos = (pos << 1) + 1;
+      }
+      heap[pos] = newitem;
+      let p = pos;
+      let item = newitem;
+      while (p > startpos) {
+        const parentpos = (p - 1) >> 1;
+        const parent = heap[parentpos];
+        if (item < parent) {
+          heap[p] = parent;
+          p = parentpos;
+        } else {
+          break;
+        }
+      }
+      heap[p] = item;
+    }
+  }
+};
+
+// Python bisect Module
+const bisect = {
+  bisect_left(a, x, lo = 0, hi = null) {
+    if (hi === null) hi = a.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (a[mid] < x) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  },
+  bisect_right(a, x, lo = 0, hi = null) {
+    if (hi === null) hi = a.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (x < a[mid]) hi = mid;
+      else lo = mid + 1;
+    }
+    return lo;
+  },
+  bisect(a, x, lo = 0, hi = null) {
+    return this.bisect_right(a, x, lo, hi);
+  }
+};
+const bisect_left = bisect.bisect_left.bind(bisect);
+const bisect_right = bisect.bisect_right.bind(bisect);
+
+// Helper for Python slicing
+function py_slice(obj, start, end, step) {
+  if (typeof obj === 'string') {
+    let arr = obj.split('');
+    arr = py_slice(arr, start, end, step);
+    return arr.join('');
+  }
+  if (!Array.isArray(obj)) return obj;
+  let s = start === null || start === undefined ? 0 : (start < 0 ? obj.length + start : start);
+  let e = end === null || end === undefined ? obj.length : (end < 0 ? obj.length + end : end);
+  if (step === -1) {
+    let res = [];
+    let startIdx = start === null || start === undefined ? obj.length - 1 : (start < 0 ? obj.length + start : start);
+    let endIdx = end === null || end === undefined ? -1 : (end < 0 ? obj.length + end : end);
+    for (let i = startIdx; i > endIdx; i--) {
+      res.push(obj[i]);
+    }
+    return res;
+  }
+  return obj.slice(s, e);
+}
+\`;
 
 // Syntax Highlighting Engine using safe placeholder replacement
 const highlightCode = (codeText: string, _language: SupportedLanguage) => {
@@ -99,7 +705,7 @@ const highlightCode = (codeText: string, _language: SupportedLanguage) => {
     'private', 'vector', 'using', 'namespace', 'std', 'def', 'self', 'pass',
     'in', 'List', 'String'
   ];
-  const keywordRegex = new RegExp(`\\b(${keywords.join('|')})\\b`, 'g');
+  const keywordRegex = new RegExp('\\\\b(' + keywords.join('|') + ')\\\\b', 'g');
   const functionRegex = /\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\()/g;
   const preprocessorRegex = /(#[a-zA-Z_][a-zA-Z0-9_]*)/g;
 
@@ -107,14 +713,14 @@ const highlightCode = (codeText: string, _language: SupportedLanguage) => {
 
   // 1. Hide Comments
   html = html.replace(commentRegex, (match) => {
-    placeholders.push(`<span class="token-comment">${match}</span>`);
-    return `___PLACEHOLDER_${placeholders.length - 1}___`;
+    placeholders.push('<span class="token-comment">' + match + '</span>');
+    return '___PLACEHOLDER_' + (placeholders.length - 1) + '___';
   });
 
   // 2. Hide Strings
   html = html.replace(stringRegex, (match) => {
-    placeholders.push(`<span class="token-string">${match}</span>`);
-    return `___PLACEHOLDER_${placeholders.length - 1}___`;
+    placeholders.push('<span class="token-string">' + match + '</span>');
+    return '___PLACEHOLDER_' + (placeholders.length - 1) + '___';
   });
 
   // 3. Highlight Syntax elements
@@ -125,101 +731,171 @@ const highlightCode = (codeText: string, _language: SupportedLanguage) => {
 
   // 4. Restore comments and strings
   for (let i = placeholders.length - 1; i >= 0; i--) {
-    html = html.replace(`___PLACEHOLDER_${i}___`, placeholders[i]);
+    html = html.replace('___PLACEHOLDER_' + i + '___', placeholders[i]);
   }
 
   return html;
+};
+
+// Python Indentation to Brace block converter
+const convertPythonIndentationToBraces = (codeStr: string): string => {
+  const lines = codeStr.split('\n');
+  const resultLines: string[] = [];
+  const indentStack: number[] = [];
+  
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    
+    if (!trimmed || trimmed.startsWith('#')) {
+      resultLines.push(line);
+      continue;
+    }
+    
+    const match = line.match(/^(\s*)/);
+    const indentSize = match ? match[1].length : 0;
+    
+    while (indentStack.length > 0 && indentSize <= indentStack[indentStack.length - 1]) {
+      const poppedIndent = indentStack.pop()!;
+      resultLines.push(' '.repeat(poppedIndent) + '}');
+    }
+    
+    if (trimmed.endsWith(':')) {
+      const statement = trimmed.slice(0, -1);
+      const indentStr = ' '.repeat(indentSize);
+      resultLines.push(indentStr + statement + ' {');
+      indentStack.push(indentSize);
+    } else {
+      resultLines.push(line);
+    }
+  }
+  
+  while (indentStack.length > 0) {
+    const poppedIndent = indentStack.pop()!;
+    resultLines.push(' '.repeat(poppedIndent) + '}');
+  }
+  
+  return resultLines.join('\n');
 };
 
 // C/C++/Java/Python syntax transpiler to JS code
 const transpileToJS = (codeStr: string, lang: SupportedLanguage): string => {
   let js = codeStr;
 
-  // Clean directives, imports, and namespaces
-  js = js.replace(/import\s+[\w.*]+;/g, ''); // Java imports
-  js = js.replace(/(?:from\s+[\w.]+\s+)?import\s+[\w.,\s*]+(?:\s+as\s+\w+)?/g, ''); // Python imports
-  js = js.replace(/#include\s*<.*?>/g, ''); // C/C++ includes
-  js = js.replace(/#include\s*".*?"/g, ''); // C/C++ local includes
-  js = js.replace(/using\s+namespace\s+std\s*;/g, '');
+  if (lang === 'Python') {
+    js = js.replace(/(^|\s)#(.*)$/gm, '$1//$2');
+    js = js.replace(/^(?:from\s+\w+\s+)?import\s+.*$/gm, '');
+    js = convertPythonIndentationToBraces(js);
+    js = js.replace(/->\s*[a-zA-Z0-9_\[\],\s]+/g, '');
+    js = js.replace(/:\s*[a-zA-Z_]\w*(?:\[[a-zA-Z0-9_,\s]*\])?/g, '');
+    
+    js = js.replace(/\bdef\s+(\w+)\s*\(self\s*,\s*([^)]*)\)\s*\{/g, '$1($2) {');
+    js = js.replace(/\bdef\s+(\w+)\s*\(self\s*\)\s*\{/g, '$1() {');
+    js = js.replace(/\bdef\s+(\w+)\s*\(([^)]*)\)\s*\{/g, 'function $1($2) {');
 
-  if (lang === 'C' || lang === 'C++' || lang === 'Java') {
-    // access specifiers and modifiers
+    js = js.replace(/([a-zA-Z_]\w*(?:\[[^\]]+\])?)\s*\[\s*([^:\]]*)\s*:\s*([^:\]]*)\s*(?::\s*([^\]]*))?\s*\]/g, (match, obj, start, end, step) => {
+      const s = start.trim() || 'undefined';
+      const e = end.trim() || 'undefined';
+      const st = step ? step.trim() : 'undefined';
+      return 'py_slice(' + obj + ', ' + s + ', ' + e + ', ' + st + ')';
+    });
+
+    js = js.replace(/\[\s*([^for\]]+)\s+for\s+([a-zA-Z_]\w*)\s+in\s+([^if\]]+?)\s*(?:if\s+([^\]]+))?\s*\]/g, (match, expr, item, iterable, cond) => {
+      const ex = expr.trim();
+      const it = item.trim();
+      const iter = iterable.trim();
+      if (cond) {
+        return 'Array.from(' + iter + ').filter(' + it + ' => ' + cond.trim() + ').map(' + it + ' => ' + ex + ')';
+      }
+      return 'Array.from(' + iter + ').map(' + it + ' => ' + ex + ')';
+    });
+
+    js = js.replace(/\bfor\s+(\w+)\s+in\s+range\(\s*len\(\s*([^)]+)\s*\)\s*\)\s*\{/g, 'for (let $1 = 0; $1 < $2.length; $1++) {');
+    js = js.replace(/\bfor\s+(\w+)\s+in\s+range\(\s*([^,]+)\s*,\s*([^,)]+)\s*\)\s*\{/g, 'for (let $1 = $2; $1 < $3; $1++) {');
+    js = js.replace(/\bfor\s+(\w+)\s+in\s+range\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*\{/g, 'for (let $1 = $2; $1 < $3; $1 += $4) {');
+    js = js.replace(/\bfor\s+(\w+)\s+in\s+range\(\s*([^)]+)\s*\)\s*\{/g, 'for (let $1 = 0; $1 < $2; $1++) {');
+    js = js.replace(/\bfor\s+(\w+)\s+in\s+(.+?)\s*\{/g, 'for (let $1 of $2) {');
+
+    js = js.replace(/\bif\s+(.+?)\s*\{/g, 'if ($1) {');
+    js = js.replace(/\belif\s+(.+?)\s*\{/g, 'else if ($1) {');
+    js = js.replace(/\belse\s*\{/g, 'else {');
+
+    js = js.replace(/\bTrue\b/g, 'true');
+    js = js.replace(/\bFalse\b/g, 'false');
+    js = js.replace(/\bNone\b/g, 'null');
+    js = js.replace(/\band\b/g, '&&');
+    js = js.replace(/\bor\b/g, '||');
+    js = js.replace(/\bnot\b/g, '!');
+    
+    js = js.replace(/([a-zA-Z0-9_.\[\]()'"\s]+)\s*\/\/\s*([a-zA-Z0-9_.\[\]()'"\s]+)/g, 'Math.floor($1 / $2)');
+
+    js = js.replace(/\blen\(/g, 'len(');
+    js = js.replace(/\babs\(/g, 'abs(');
+    js = js.replace(/\bmin\(/g, 'py_min(');
+    js = js.replace(/\bmax\(/g, 'py_max(');
+
+    js = js.replace(/\bself\./g, 'this.');
+
+  } else if (lang === 'C' || lang === 'C++' || lang === 'Java') {
+    js = js.replace(/import\s+[\w.*]+;/g, '');
+    js = js.replace(/#include\s*<.*?>/g, '');
+    js = js.replace(/#include\s*".*?"/g, '');
+    js = js.replace(/using\s+namespace\s+std\s*;/g, '');
+
+    js = js.replace(/\b(int|char|float|double|bool|boolean|void|String|vector|unordered_map|map|unordered_set|set|stack|queue|priority_queue|pair|ArrayList|HashMap|HashSet|LinkedList|List|Map|Set|Stack|Queue|PriorityQueue)\s*[*&]+\s*/g, '$1 ');
+
+    for (let i = 0; i < 3; i++) {
+      js = js.replace(/\b(vector|unordered_map|map|unordered_set|set|stack|queue|priority_queue|pair|ArrayList|HashMap|HashSet|LinkedList|List|Map|Set|Stack|Queue|PriorityQueue)\s*<[^>]*>/g, '$1');
+    }
+
     js = js.replace(/\b(public|private|protected)\s*:/g, '');
-    js = js.replace(/\bstatic\s+/g, ''); // Java static keywords
+    js = js.replace(/\bstatic\s+/g, '');
 
-    // function signatures return types
-    js = js.replace(/int\*\s+(\w+)\s*\(/g, '$1(');
-    js = js.replace(/int\[\]\s+(\w+)\s*\(/g, '$1(');
-    js = js.replace(/void\s+(\w+)\s*\(/g, '$1(');
-    js = js.replace(/bool\s+(\w+)\s*\(/g, '$1(');
-    js = js.replace(/boolean\s+(\w+)\s*\(/g, '$1(');
-    js = js.replace(/double\s+(\w+)\s*\(/g, '$1(');
-    js = js.replace(/vector<\w+>\s+(\w+)\s*\(/g, '$1(');
-    js = js.replace(/std::vector<\w+>\s+(\w+)\s*\(/g, '$1(');
+    js = js.replace(/\b(int|char|float|double|bool|boolean|void|vector|unordered_map|map|unordered_set|set|stack|queue|priority_queue|pair|ArrayList|HashMap|HashSet|LinkedList|List|Map|Set|Stack|Queue|PriorityQueue|int\[\]|char\[\]|String)\s+(\w+)\s*\(/g, '$2(');
 
-    // public returnType method(...)
-    js = js.replace(/public\s+\w+(?:\[\])?\s+(\w+)\s*\(/g, '$1(');
-
-    // Clean up parameter types
     js = js.replace(/\b(?!if|for|while|switch|catch)(\w+)\s*\(([^)]*)\)\s*\{/g, (_match, name, paramsStr) => {
       const params = paramsStr.split(',').map((p: string) => {
         let cleanParam = p.trim();
-        cleanParam = cleanParam.replace(/std::vector<.*?>&?/g, '');
-        cleanParam = cleanParam.replace(/vector<.*?>&?/g, '');
-        cleanParam = cleanParam.replace(/[*&]/g, '');
         cleanParam = cleanParam.replace(/\b(int|char|float|double|bool|boolean|void|String|char\[\]|int\[\])\b/g, '');
         cleanParam = cleanParam.replace(/\[\]/g, '');
         return cleanParam.trim();
       });
-      return `${name}(${params.join(', ')}) {`;
+      return name + '(' + params.join(', ') + ') {';
     });
 
-    // If it was global C function (no class Solution), prepend "function" keyword
     if (!js.includes('class Solution')) {
-      js = js.replace(/\b(?!if|for|while|switch|catch)(\w+)\s*\(([^)]*)\)\s*\{/g, 'function $1($2) {');
+      js = js.replace(/\b(?!if|for|while|switch|catch|function)(\w+)\s*\(([^)]*)\)\s*\{/g, 'function $1($2) {');
     }
 
-    // variable types inside body
-    js = js.replace(/\bint\s+(\w+)\b/g, 'let $1');
-    js = js.replace(/\bchar\s+(\w+)\b/g, 'let $1');
-    js = js.replace(/\bbool\s+(\w+)\b/g, 'let $1');
-    js = js.replace(/\bdouble\s+(\w+)\b/g, 'let $1');
-    js = js.replace(/\bint\*\s+(\w+)\b/g, 'let $1');
-    js = js.replace(/\bchar\*\s+(\w+)\b/g, 'let $1');
+    js = js.replace(/\b(int|float|double|char|bool|boolean|void|size_t|long|short|String|vector|unordered_map|map|unordered_set|set|stack|queue|priority_queue|pair|ArrayList|HashMap|HashSet|LinkedList|List|Map|Set|Stack|Queue|PriorityQueue)\s+([a-zA-Z_]\w*)\b/g, 'let $2');
 
-    // Pointer allocation / malloc conversions
+    js = js.replace(/new\s+(?:int|char|double|float|boolean|String)\[\]\s*\{([^}]*)\}/g, '[$1]');
+    js = js.replace(/new\s+(?:int|char|double|float|boolean|String)\[([^\]]+)\]/g, 'new Array($1).fill(0)');
+
     js = js.replace(/malloc\([^)]*\)/g, '[]');
-    js = js.replace(/\(int\*\)/g, '');
-    js = js.replace(/\(char\*\)/g, '');
+    js = js.replace(/calloc\(([^,]+),\s*([^)]+)\)/g, 'new Array($1).fill(0)');
 
-    // String operations and Java mocks
-    js = js.replace(/strlen\(([^)]+)\)/g, '$1.length');
-    js = js.replace(/tolower\(([^)]+)\)/g, 'String($1).toLowerCase()');
-    js = js.replace(/isalnum\(([^)]+)\)/g, '/[a-zA-Z0-9]/.test(String($1))');
-    js = js.replace(/Character\.isLetterOrDigit\(([^)]+)\)/g, '/[a-zA-Z0-9]/.test(String($1))');
-    js = js.replace(/Character\.toLowerCase\(([^)]+)\)/g, 'String($1).toLowerCase()');
+    js = js.replace(/\.length\(\)/g, '.length');
+    js = js.replace(/strlen\(([^)]+)\)/g, 'strlen($1)');
+    js = js.replace(/tolower\(([^)]+)\)/g, 'tolower($1)');
+    js = js.replace(/toupper\(([^)]+)\)/g, 'toupper($1)');
+    js = js.replace(/isalnum\(([^)]+)\)/g, 'isalnum($1)');
+    js = js.replace(/isalpha\(([^)]+)\)/g, 'isalpha($1)');
+    js = js.replace(/isdigit\(([^)]+)\)/g, 'isdigit($1)');
+    js = js.replace(/Character\.isLetterOrDigit\(([^)]+)\)/g, 'isalnum($1)');
+    js = js.replace(/Character\.toLowerCase\(([^)]+)\)/g, 'tolower($1)');
+    js = js.replace(/Character\.isDigit\(([^)]+)\)/g, 'isdigit($1)');
     js = js.replace(/([^.\s]+)\.charAt\(([^)]+)\)/g, '$1[$2]');
 
-    // Pointer assignments
+    js = js.replace(/([^.\s]+)\.find\(([^)]+)\)\s*!=\s*([^.\s]+)\.end\(\)/g, (match, m1, key, m2) => {
+      return m1 === m2 ? m1 + '.contains(' + key + ')' : match;
+    });
+    js = js.replace(/([^.\s]+)\.find\(([^)]+)\)\s*==\s*([^.\s]+)\.end\(\)/g, (match, m1, key, m2) => {
+      return m1 === m2 ? '!' + m1 + '.contains(' + key + ')' : match;
+    });
+
     js = js.replace(/\*returnSize\s*=/g, 'returnSize[0] =');
-    js = js.replace(/NULL/g, 'null');
-    
-  } else if (lang === 'Python') {
-    js = js.replace(/def\s+(\w+)\s*\(self,\s*([^)]*)\)\s*(?:->\s*[a-zA-Z\[\]]+)?:/g, 'function $1($2) {');
-    js = js.replace(/def\s+(\w+)\s*\(([^)]*)\)\s*(?:->\s*[a-zA-Z\[\]]+)?:/g, 'function $1($2) {');
-    js = js.replace(/(\w+)\s*:\s*[a-zA-Z\[\]]+/g, '$1');
-
-    // Loops
-    js = js.replace(/for\s+(\w+)\s+in\s+range\(\s*len\(\s*(\w+)\s*\)\s*\)\s*:/g, 'for (let $1 = 0; $1 < $2.length; $1++) {');
-    js = js.replace(/for\s+(\w+)\s+in\s+range\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*:/g, 'for (let $1 = $2; $1 < $3; $1++) {');
-    js = js.replace(/for\s+(\w+)\s+in\s+range\(\s*([^)]+)\s*\)\s*:/g, 'for (let $1 = 0; $1 < $2; $1++) {');
-
-    // String structures
-    js = js.replace(/clean_s\s*=\s*\[c\.lower\(\)\s*for\s+c\s+in\s+s\s+if\s+c\.isalnum\(\)\]/g, 'let clean_s = s.toLowerCase().replace(/[^a-z0-9]/g, "").split("");');
-    js = js.replace(/clean_s\s*==\s*clean_s\[\s*::\s*-1\s*\]/g, 'clean_s.join("") === clean_s.slice().reverse().join("")');
-
-    js = js.replace(/if\s+([^:]+):/g, 'if ($1) {');
-    js = js.replace(/else\s*:/g, '} else {');
+    js = js.replace(/\bNULL\b/g, 'null');
   }
 
   return js;
@@ -334,8 +1010,10 @@ export const CodingPractice = () => {
         `;
       }
 
-      // sandbox evaluation
+      // sandbox evaluation with polyfills prepended
       const sandboxFnStr = `
+        ${POLYFILLS}
+
         ${jsCode}
         
         let runFn = null;

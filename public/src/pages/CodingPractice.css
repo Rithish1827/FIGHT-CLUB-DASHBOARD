@@ -461,43 +461,12 @@
 .cp-icon-btn:hover {
   color: white;
 }
-
-.cp-editor-body {
-  flex: 1;
-  display: flex;
-  position: relative;
-}
-
-.cp-line-numbers {
-  width: 2.5rem;
-  background-color: #1e1e1e;
-  border-right: 1px solid #333;
-  text-align: right;
-  padding: 0.75rem 0.5rem 0.75rem 0;
-  color: #858585;
-  font-family: monospace;
-  font-size: 0.8125rem;
-  user-select: none;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.5;
-  overflow: hidden; /* Added to support programmatically scrolled line numbers */
-}
-
-.cp-textarea {
-  flex: 1;
-  width: 100%;
-  height: 100%;
-  padding: 0.75rem;
-  background-color: #1e1e1e;
-  color: #d4d4d4;
-  font-family: monospace;
-  font-size: 0.8125rem;
-  resize: none;
-  border: none;
-  outline: none;
-  line-height: 1.5;
-  tab-size: 4;
+/* Reset typography that might inherit from global styles */
+.cp-container h1, .cp-container h2, .cp-container h3, .cp-container h4 {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  text-shadow: none !important;
+  margin: 0;
 }
 
 /* CONSOLE PANEL */

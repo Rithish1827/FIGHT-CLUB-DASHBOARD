@@ -135,28 +135,51 @@ const highlightCode = (codeText: string, _language: SupportedLanguage) => {
 const transpileToJS = (codeStr: string, lang: SupportedLanguage): string => {
   let js = codeStr;
 
-  // Clean directives and namespaces
-  js = js.replace(/#include\s*<.*?>/g, '');
+  // Clean directives, imports, and namespaces
+  js = js.replace(/import\s+[\w.*]+;/g, ''); // Java imports
+  js = js.replace(/(?:from\s+[\w.]+\s+)?import\s+[\w.,\s*]+(?:\s+as\s+\w+)?/g, ''); // Python imports
+  js = js.replace(/#include\s*<.*?>/g, ''); // C/C++ includes
+  js = js.replace(/#include\s*".*?"/g, ''); // C/C++ local includes
   js = js.replace(/using\s+namespace\s+std\s*;/g, '');
 
   if (lang === 'C' || lang === 'C++' || lang === 'Java') {
-    // Vector types
-    js = js.replace(/std::vector<\w+>&?/g, '');
-    js = js.replace(/vector<\w+>&?/g, '');
+    // access specifiers and modifiers
+    js = js.replace(/\b(public|private|protected)\s*:/g, '');
+    js = js.replace(/\bstatic\s+/g, ''); // Java static keywords
 
-    // Function structures
-    js = js.replace(/int\*\s+(\w+)\s*\(/g, 'function $1(');
-    js = js.replace(/int\[\]\s+(\w+)\s*\(/g, 'function $1(');
-    js = js.replace(/void\s+(\w+)\s*\(/g, 'function $1(');
-    js = js.replace(/bool\s+(\w+)\s*\(/g, 'function $1(');
-    js = js.replace(/boolean\s+(\w+)\s*\(/g, 'function $1(');
-    js = js.replace(/double\s+(\w+)\s*\(/g, 'function $1(');
+    // function signatures return types
+    js = js.replace(/int\*\s+(\w+)\s*\(/g, '$1(');
+    js = js.replace(/int\[\]\s+(\w+)\s*\(/g, '$1(');
+    js = js.replace(/void\s+(\w+)\s*\(/g, '$1(');
+    js = js.replace(/bool\s+(\w+)\s*\(/g, '$1(');
+    js = js.replace(/boolean\s+(\w+)\s*\(/g, '$1(');
+    js = js.replace(/double\s+(\w+)\s*\(/g, '$1(');
+    js = js.replace(/vector<\w+>\s+(\w+)\s*\(/g, '$1(');
+    js = js.replace(/std::vector<\w+>\s+(\w+)\s*\(/g, '$1(');
 
-    // Class solution structures
+    // public returnType method(...)
     js = js.replace(/public\s+\w+(?:\[\])?\s+(\w+)\s*\(/g, '$1(');
-    js = js.replace(/vector<int>\s+(\w+)\s*\(/g, 'function $1(');
 
-    // Variables declarations
+    // Clean up parameter types
+    js = js.replace(/\b(?!if|for|while|switch|catch)(\w+)\s*\(([^)]*)\)\s*\{/g, (_match, name, paramsStr) => {
+      const params = paramsStr.split(',').map((p: string) => {
+        let cleanParam = p.trim();
+        cleanParam = cleanParam.replace(/std::vector<.*?>&?/g, '');
+        cleanParam = cleanParam.replace(/vector<.*?>&?/g, '');
+        cleanParam = cleanParam.replace(/[*&]/g, '');
+        cleanParam = cleanParam.replace(/\b(int|char|float|double|bool|boolean|void|String|char\[\]|int\[\])\b/g, '');
+        cleanParam = cleanParam.replace(/\[\]/g, '');
+        return cleanParam.trim();
+      });
+      return `${name}(${params.join(', ')}) {`;
+    });
+
+    // If it was global C function (no class Solution), prepend "function" keyword
+    if (!js.includes('class Solution')) {
+      js = js.replace(/\b(?!if|for|while|switch|catch)(\w+)\s*\(([^)]*)\)\s*\{/g, 'function $1($2) {');
+    }
+
+    // variable types inside body
     js = js.replace(/\bint\s+(\w+)\b/g, 'let $1');
     js = js.replace(/\bchar\s+(\w+)\b/g, 'let $1');
     js = js.replace(/\bbool\s+(\w+)\b/g, 'let $1');
@@ -169,38 +192,32 @@ const transpileToJS = (codeStr: string, lang: SupportedLanguage): string => {
     js = js.replace(/\(int\*\)/g, '');
     js = js.replace(/\(char\*\)/g, '');
 
-    // C Standard Library methods conversions to standard JS
+    // String operations and Java mocks
     js = js.replace(/strlen\(([^)]+)\)/g, '$1.length');
-    js = js.replace(/tolower\(([^)]+)\)/g, '$1.toLowerCase()');
-    
-    // isalnum mock
-    js = js.replace(/isalnum\(([^)]+)\)/g, '/[a-zA-Z0-9]/.test($1)');
-    js = js.replace(/Character\.isLetterOrDigit\(([^)]+)\)/g, '/[a-zA-Z0-9]/.test($1)');
+    js = js.replace(/tolower\(([^)]+)\)/g, 'String($1).toLowerCase()');
+    js = js.replace(/isalnum\(([^)]+)\)/g, '/[a-zA-Z0-9]/.test(String($1))');
+    js = js.replace(/Character\.isLetterOrDigit\(([^)]+)\)/g, '/[a-zA-Z0-9]/.test(String($1))');
     js = js.replace(/Character\.toLowerCase\(([^)]+)\)/g, 'String($1).toLowerCase()');
     js = js.replace(/([^.\s]+)\.charAt\(([^)]+)\)/g, '$1[$2]');
 
-    // Pointer dereferences
+    // Pointer assignments
     js = js.replace(/\*returnSize\s*=/g, 'returnSize[0] =');
     js = js.replace(/NULL/g, 'null');
     
   } else if (lang === 'Python') {
-    // def structures
     js = js.replace(/def\s+(\w+)\s*\(self,\s*([^)]*)\)\s*(?:->\s*[a-zA-Z\[\]]+)?:/g, 'function $1($2) {');
     js = js.replace(/def\s+(\w+)\s*\(([^)]*)\)\s*(?:->\s*[a-zA-Z\[\]]+)?:/g, 'function $1($2) {');
-
-    // Type hints
     js = js.replace(/(\w+)\s*:\s*[a-zA-Z\[\]]+/g, '$1');
 
-    // Loops & range
+    // Loops
     js = js.replace(/for\s+(\w+)\s+in\s+range\(\s*len\(\s*(\w+)\s*\)\s*\)\s*:/g, 'for (let $1 = 0; $1 < $2.length; $1++) {');
     js = js.replace(/for\s+(\w+)\s+in\s+range\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*:/g, 'for (let $1 = $2; $1 < $3; $1++) {');
     js = js.replace(/for\s+(\w+)\s+in\s+range\(\s*([^)]+)\s*\)\s*:/g, 'for (let $1 = 0; $1 < $2; $1++) {');
 
-    // String manipulation / list comprehensions
+    // String structures
     js = js.replace(/clean_s\s*=\s*\[c\.lower\(\)\s*for\s+c\s+in\s+s\s+if\s+c\.isalnum\(\)\]/g, 'let clean_s = s.toLowerCase().replace(/[^a-z0-9]/g, "").split("");');
     js = js.replace(/clean_s\s*==\s*clean_s\[\s*::\s*-1\s*\]/g, 'clean_s.join("") === clean_s.slice().reverse().join("")');
 
-    // Conditional branches
     js = js.replace(/if\s+([^:]+):/g, 'if ($1) {');
     js = js.replace(/else\s*:/g, '} else {');
   }
@@ -286,34 +303,34 @@ export const CodingPractice = () => {
             const nums = ${JSON.stringify(inputArgs[0])};
             const target = ${inputArgs[1]};
             let returnSizeArr = [0];
-            const res = twoSum(nums, nums.length, target, returnSizeArr);
+            const res = runFn(nums, nums.length, target, returnSizeArr);
             res;
           `;
         } else {
           executeStatement = `
             const nums = ${JSON.stringify(inputArgs[0])};
             const target = ${inputArgs[1]};
-            twoSum(nums, target);
+            runFn(nums, target);
           `;
         }
       } else if (selectedQuestion.id === 2) {
         if (lang === 'C') {
           executeStatement = `
             let s = ${JSON.stringify(inputArgs[0])};
-            reverseString(s, s.length);
+            runFn(s, s.length);
             s;
           `;
         } else {
           executeStatement = `
             let s = ${JSON.stringify(inputArgs[0])};
-            reverseString(s);
+            runFn(s);
             s;
           `;
         }
       } else if (selectedQuestion.id === 3) {
         executeStatement = `
           const s = ${JSON.stringify(inputArgs[0])};
-          isPalindrome(s);
+          runFn(s);
         `;
       }
 
@@ -321,9 +338,18 @@ export const CodingPractice = () => {
       const sandboxFnStr = `
         ${jsCode}
         
+        let runFn = null;
         if (typeof Solution !== 'undefined') {
           const sol = new Solution();
-          var ${fnName} = sol.${fnName}.bind(sol);
+          if (typeof sol.${fnName} === 'function') {
+            runFn = sol.${fnName}.bind(sol);
+          }
+        }
+        if (!runFn && typeof ${fnName} === 'function') {
+          runFn = ${fnName};
+        }
+        if (!runFn) {
+          throw new Error("Function ${fnName} or Solution class method is not defined.");
         }
         
         ${executeStatement}
